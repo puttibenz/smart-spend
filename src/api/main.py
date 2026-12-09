@@ -40,7 +40,8 @@ from src.api.schemas import (
     CategoryStat,
     MonthlyTrendStat,
     TransactionsListResponse,
-    TransactionItem
+    TransactionItem,
+    HealthResponse
 )
 from src.api.artifact_loader import load_all_phase1_phase2_artifacts
 
@@ -135,6 +136,38 @@ async def serve_index():
     if os.path.exists(index_path):
         return FileResponse(index_path)
     return JSONResponse({"message": "SmartSpend AI API is running. Frontend not found at src/frontend/index.html."})
+
+@app.get("/health", response_model=HealthResponse, tags=["System"])
+async def health_check():
+    """
+    Lightweight readiness/liveness endpoint for Docker HEALTHCHECK, Render, and HF Spaces.
+    Returns HTTP 200 when model artifacts and pre-scored transaction cache are loaded,
+    or HTTP 503 if application state is not initialized.
+    """
+    artifacts = app_state.get("artifacts")
+    scored_df = app_state.get("scored_df")
+    artifacts_loaded = bool(
+        artifacts
+        and artifacts.get("vectorizer") is not None
+        and artifacts.get("category_model") is not None
+        and artifacts.get("impulse_model_v2") is not None
+    )
+
+    if not artifacts_loaded or scored_df is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="SmartSpend AI artifacts or dataset not initialized."
+        )
+
+    return HealthResponse(
+        status="ok",
+        artifacts_loaded=True,
+        dataset_rows=len(scored_df),
+        models_loaded={
+            "category_model": str(artifacts.get("category_model_name", "unknown")),
+            "impulse_v2_model": "Logistic Regression"
+        }
+    )
 
 @app.get("/api/summary", response_model=SummaryResponse, tags=["Analytics"])
 async def get_summary_metrics():
