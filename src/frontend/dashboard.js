@@ -1,68 +1,74 @@
 /**
- * SmartSpend AI — Swiss Minimalist Dashboard Controller
- * Implements dual Light/Dark theme tokens, EN/TH i18n switching, Chart.js analytics
- * (Doughnut, Monthly Trend, Stacked Category Breakdown), keyboard-accessible 7x24 Heatmap
- * with docked Cell Inspector, Live AI Simulator with accessible validation, and Model Benchmarks modal.
+ * SmartSpend AI — Swiss Modernism 2.0 Dashboard Controller
+ * Left-sidebar 5-tab SPA controller with URL hash routing (#overview, #heatmap,
+ * #simulator, #transactions, #benchmarks), dual Light/Dark tokens, EN/TH i18n,
+ * Chart.js monochrome+semantic visuals, 7x24 heatmap inspector, Live AI Predictor,
+ * and full-page Model Benchmarks evaluation report.
  */
+
+const VALID_TABS = ['overview', 'heatmap', 'simulator', 'transactions', 'benchmarks'];
 
 const I18N = {
   en: {
     skipToMain: 'Skip to main content',
-    apiOnline: 'API Ready',
-    brandSubtitle: 'Thai/EN NLP Expense Categorization & Impulse Risk Engine',
+    brandSubtitle: 'Expense & Impulse Engine',
+    apiOnline: 'API Online',
     navOverview: 'Overview',
-    navCategories: 'Categories',
-    navHeatmap: 'Heatmap',
-    navSimulator: 'Live AI',
+    navHeatmap: 'Spending Heatmap',
+    navSimulator: 'Live Predictor',
     navTransactions: 'Transactions',
-    btnBenchmarks: 'Model Benchmarks',
+    navBenchmarks: 'Model Benchmarks',
 
-    kpiTotalSpendLabel: 'Total Spend (12M)',
-    kpiTotalTxSuffix: 'total transactions',
-    kpiNeedsWantsLabel: 'Needs vs Wants Split',
-    labelNeedsShort: 'Needs',
-    labelWantsShort: 'Wants',
+    overviewTitle: 'Spending Overview',
+    overviewSubtitle: '12-month First-Jobber ledger · Jan 2025 – Jan 2026',
+    viewBenchmarksLink: 'Audit Model Benchmarks →',
+
+    kpiTotalSpendLabel: 'Total Spend',
+    kpiTotalTxSuffix: 'transactions',
+    kpiNeedsWantsLabel: 'Needs / Wants',
     kpiImpulseLabel: 'Impulse Spending',
-    kpiImpulseOfTotal: 'of total spend',
     txUnitSuffix: 'tx',
     kpiNudgesLabel: 'Proactive Nudges',
-    kpiNudgeThreshPrefix: 'High-risk trigger (Score ≥',
-
-    chartDoughnutTitle: 'Needs vs Wants',
-    chartDoughnutSubtitle: 'Transaction-level median classification',
-    badgeModelTagged: 'Model Tagged',
-    doughnutCenterLabel: 'Wants Share',
-    legendNeeds: 'Needs (Essential)',
-    legendWants: 'Wants (Discretionary)',
+    kpiNudgeRule: 'Threshold ≥ 70 pts',
 
     chartTrendTitle: 'Monthly Spending & Impulse Trends',
     chartTrendSubtitle: '12-month total spend vs impulse-flagged spending trajectory',
     legendTotalSpend: 'Total Spend',
     legendImpulseSpend: 'Impulse (Dashed)',
 
-    chartCategoryTitle: 'Category Breakdown (Needs vs Wants)',
-    chartCategorySubtitle: 'Spending distribution across 6 NLP categories — click a category pill below to filter the explorer',
-    pillAllCategories: 'All Categories',
+    chartDoughnutTitle: 'Needs vs Wants Ratio',
+    chartDoughnutSubtitle: 'Hybrid behavioral classification across full ledger',
+    labelNeedsShort: 'Needs',
+    labelWantsShort: 'Wants',
+    nwTakeaway: 'Baseline split overview',
+    nwDetail: 'Discretionary Wants amplify late-night and payday impulse spending windows.',
+    legendNeeds: 'Needs (Essential)',
+    legendWants: 'Wants (Discretionary)',
 
-    heatmapTitle: 'Spending & Impulse Risk Matrix',
-    heatmapBadge: '7 Days × 24 Hours',
-    heatmapSubtitle: 'Hourly spend density highlighting late-night high-risk windows (23:00–02:00). Hover, focus, or click any cell to inspect.',
+    chartCategoryTitle: 'Category Allocation (Needs vs Wants)',
+    chartCategorySubtitle: 'NLP spend split across 6 behavioral categories',
+    catLedgerHeading: 'Interactive Category Ledger',
+    catClickHint: 'Click a row to filter Transactions →',
+
+    heatmapTitle: '7×24 Time-of-Day Spending Heatmap',
+    heatmapSubtitle: 'Inspect hourly spend density & late-night impulse clusters (23:00–02:59).',
     heatmapLess: 'Less',
     heatmapMore: 'More',
     heatmapImpulseLegend: 'Late-Night Impulse',
     heatmapInspectorLoading: 'Loading hourly matrix...',
     heatmapHourCol: 'Day \\ Hr',
     inspectorSlotLabel: 'Selected Slot',
+    inspectorWindowLabel: 'Window Status',
     inspectorSpend: 'Total Spend',
     inspectorTx: 'Transactions',
     inspectorImpulse: 'Impulse Flagged',
     inspectorLateNight: 'Late-Night Risk Window',
     inspectorNormalWindow: 'Regular Hours',
+    hmKeyHint: 'Tip: Hover, click, or use Tab + Enter on any cell to inspect hourly spend and impulse counts.',
 
-    simTitle: 'Live AI Simulator',
-    simBadge: 'Real-time Inference',
-    simSubtitle: 'Test any transaction in real time — zero train-serve skew with the trained NLP and dual risk pipelines.',
-    simPresetsLabel: 'Quick Scenarios',
+    simTitle: 'Live AI Predictor & Simulator',
+    simSubtitle: 'Real-time inference with zero train-serve skew across NLP categorization, Needs/Wants, and dual v1/v2 impulse risk.',
+    simPresetsLabel: 'Presets:',
     presetLateFood: 'Late GrabFood',
     presetLunch: 'Normal Lunch',
     presetShopee: 'Payday Shopee',
@@ -72,7 +78,7 @@ const I18N = {
     simErrDateTime: 'Please provide both a valid date and time.',
 
     labelMerchant: 'Merchant Name *',
-    phMerchant: 'e.g. GrabFood Delivery, Shopee, 7-Eleven, BTS',
+    phMerchant: 'e.g. GrabFood Delivery, Shopee, 7-Eleven',
     labelMemo: 'Transaction Memo',
     phMemo: 'e.g. Late night pizza craving, Flash sale order',
     labelAmount: 'Amount (THB) *',
@@ -81,18 +87,18 @@ const I18N = {
     btnRunInference: 'Run AI Inference',
     btnRunningInference: 'Running AI Inference...',
 
-    outputTitle: 'AI Inference Output',
+    outputTitle: 'Inference Output',
     outputReadyBadge: 'Ready for Input',
-    outputEmptyTitle: 'Enter a transaction or pick a preset to run inference',
-    outputEmptyDesc: 'Returns NLP expense category, Needs vs Wants classification, and dual v1 Rule-Based + v2 ML impulse risk scoring.',
+    outputEmptyTitle: 'Enter a transaction or pick a preset above',
+    outputEmptyDesc: 'Returns predicted category, Needs vs Wants reasoning, and dual v1 Heuristic + v2 ML impulse risk scoring.',
     outputCatLabel: 'Predicted Category (NLP)',
-    outputNwLabel: 'Needs vs Wants Tagging',
-    outputV1Label: 'Impulse Risk Score (v1 Rule-Based)',
-    outputV2Label: 'v2 ML Probability',
-    chipLate: 'Late-Night (25)',
-    chipPayday: 'Payday (25)',
-    chipWants: 'Wants (20)',
-    chipAnomaly: 'Anomaly (30)',
+    outputNwLabel: 'Needs vs Wants',
+    outputV1Label: 'v1 Heuristic Score',
+    outputV2Label: 'v2 ML Impulse Probability',
+    kvLateNight: 'Late-Night Risk (23:00–02:59)',
+    kvPayday: 'Payday Window (25th–28th)',
+    kvWantsBonus: 'Wants Classification Bonus',
+    kvAnomaly: 'Amount Z-Score Anomaly',
     ptsSuffix: 'pts',
     confPrefix: 'Confidence',
     needsLabelFull: 'Needs (Essential)',
@@ -100,183 +106,198 @@ const I18N = {
     riskHigh: 'High Risk (Nudge)',
     riskModerate: 'Moderate Risk',
     riskLow: 'Low Risk',
-    nudgeAlertTitle: 'Proactive Nudge Alert',
-    nudgeAlertBody: 'This transaction matches high-risk impulse buying signals. Consider waiting 24 hours before completing the purchase.',
+    nudgeTriggeredTitle: 'Proactive Nudge Triggered',
+    nudgeClearedTitle: 'Low Impulse Risk',
+    nudgeTriggeredDesc: 'v1 score ({score}/100) meets threshold ≥ {thresh} with {prob}% v2 ML risk probability.',
+    nudgeClearedDesc: 'v1 score ({score}/100) remains below the {thresh}-point Proactive Nudge threshold ({prob}% ML risk).',
 
-    txTitle: 'Transaction Explorer',
-    txSubtitle: 'Search, filter, and audit historical records alongside Needs/Wants and impulse scores',
-    txSearchLabel: 'Search merchant, memo, or category',
-    phSearch: 'Search merchant, memo, category...',
-    txCatFilterLabel: 'Filter by category',
-    optAllCategories: 'All Categories',
-    txNudgeOnly: 'Nudge Only',
-    btnResetFilters: 'Reset',
+    txTitle: 'Transaction Ledger',
+    txSubtitle: 'Pre-scored transaction history with search, category, and Nudge alert filters.',
+    phSearch: 'Search merchant or memo...',
+    pillAllCategories: 'All Categories',
+    labelNudgeOnly: 'Nudge Alerts Only (≥ 70)',
+    btnResetFilters: 'Reset filters',
     thDateTime: 'Date / Time',
     thMerchant: 'Merchant & Memo',
-    thAmount: 'Amount (THB)',
     thCategory: 'Category',
-    thNeedsWants: 'Needs / Wants',
-    thScore: 'Impulse Score',
-    thNudge: 'Nudge Alert',
-    txEmptyTitle: 'No matching transactions found',
-    txEmptyDesc: 'Try adjusting your search query, category filter, or nudge toggle.',
-    nudgeBadgeText: 'Nudge',
-    pageShowing: 'Showing',
-    pageOf: 'of',
-    pageItems: 'records',
+    thTxCount: 'Tx',
+    thShare: 'Share',
+    thTotal: 'Total (THB)',
+    thTag: 'Type',
+    thAmount: 'Amount (THB)',
+    thScore: 'Score',
+    thNudge: 'Status',
+    nudgeBadgeText: 'Nudge Alert',
+    txEmptyTitle: 'No transactions matched your filters',
+    txEmptyDesc: 'Try clearing the search box or switching categories.',
     pageWord: 'Page',
     btnPrev: 'Previous',
     btnNext: 'Next',
 
-    modalTitle: 'AI Model Benchmarks & Evaluation Transparency',
-    modalSubtitle: 'Live metrics served directly from /api/metrics evaluation artifacts',
-    modalLoading: 'Loading model benchmarks...',
-    footerLeft: 'SmartSpend AI — Applied NLP & Behavioral Finance Portfolio',
+    benchmarksTitle: 'Model Evaluation & Benchmarks',
+    benchmarksSubtitle: 'Phase 1 Thai/EN NLP categorization generalization and Phase 2 Needs/Wants + dual Impulse scoring audit.',
+    benchmarksLoading: 'Loading evaluation metrics from API...',
+    bmActiveCat: 'Active Categorizer',
+    bmActiveImp: 'Active Impulse v2 Model',
+    bmThresh: 'Nudge Alert Threshold',
+    bmP1Heading: 'Phase 1 — Thai/EN Expense Categorization (662 Test Rows · 20% Unseen Merchants)',
+    bmP1Seen: 'Seen Merchant Accuracy',
+    bmP1Unseen: 'Unseen Merchant Accuracy',
+    bmP1Gap: 'Generalization Gap',
+    bmP2Heading: 'Phase 2 — Needs vs Wants & Dual Impulse Risk Scoring',
+    bmTransparencyTitle: 'Methodological Transparency & Synthetic Data Notice',
 
-    catNames: {
-      food: 'Food',
-      shopping: 'Shopping',
-      transport: 'Transport',
-      bills: 'Bills',
-      entertainment: 'Entertainment',
-      other: 'Other'
-    }
+    cat_food: 'Food',
+    cat_shopping: 'Shopping',
+    cat_bills: 'Bills',
+    cat_transport: 'Transport',
+    cat_entertainment: 'Entertainment',
+    cat_other: 'Other'
   },
   th: {
     skipToMain: 'ข้ามไปยังเนื้อหาหลัก',
+    brandSubtitle: 'วิเคราะห์รายจ่ายและความเสี่ยง Impulse',
     apiOnline: 'API พร้อมใช้งาน',
-    brandSubtitle: 'ระบบจำแนกหมวดหมู่รายจ่าย NLP (ไทย/อังกฤษ) และประเมินความเสี่ยง Impulse Buying',
-    navOverview: 'ภาพรวม',
-    navCategories: 'หมวดหมู่',
-    navHeatmap: 'Heatmap',
-    navSimulator: 'ทดสอบ AI',
+    navOverview: 'ภาพรวม (Overview)',
+    navHeatmap: 'แผนที่ความร้อน (Heatmap)',
+    navSimulator: 'จำลอง AI (Live Predictor)',
     navTransactions: 'รายการธุรกรรม',
-    btnBenchmarks: 'ค่าประเมินโมเดล',
+    navBenchmarks: 'ผลประเมินโมเดล',
 
-    kpiTotalSpendLabel: 'ยอดใช้จ่ายรวม (12 เดือน)',
-    kpiTotalTxSuffix: 'รายการทั้งหมด',
-    kpiNeedsWantsLabel: 'สัดส่วน Needs vs Wants',
-    labelNeedsShort: 'Needs',
-    labelWantsShort: 'Wants',
-    kpiImpulseLabel: 'ยอด Impulse Buying',
-    kpiImpulseOfTotal: 'ของรายจ่ายรวม',
+    overviewTitle: 'ภาพรวมการใช้จ่าย',
+    overviewSubtitle: 'ข้อมูลพฤติกรรม First-Jobber 12 เดือน · ม.ค. 2025 – ม.ค. 2026',
+    viewBenchmarksLink: 'ดูผลประเมินโมเดล Benchmark →',
+
+    kpiTotalSpendLabel: 'ยอดใช้จ่ายรวม',
+    kpiTotalTxSuffix: 'รายการ',
+    kpiNeedsWantsLabel: 'สัดส่วน Needs / Wants',
+    kpiImpulseLabel: 'ใช้จ่ายแบบ Impulse',
     txUnitSuffix: 'รายการ',
-    kpiNudgesLabel: 'การแจ้งเตือนสติ (Nudges)',
-    kpiNudgeThreshPrefix: 'เกณฑ์เตือนความเสี่ยงสูง (Score ≥',
+    kpiNudgesLabel: 'แจ้งเตือน Proactive Nudge',
+    kpiNudgeRule: 'เกณฑ์คะแนน ≥ 70',
+
+    chartTrendTitle: 'แนวโน้มรายเดือน vs ยอดใช้จ่าย Impulse',
+    chartTrendSubtitle: 'เปรียบเทียบยอดใช้จ่ายรวมรายเดือนกับยอดที่เข้าข่ายความเสี่ยง Impulse',
+    legendTotalSpend: 'ยอดใช้จ่ายรวม',
+    legendImpulseSpend: 'ยอด Impulse (เส้นประ)',
 
     chartDoughnutTitle: 'สัดส่วน Needs vs Wants',
-    chartDoughnutSubtitle: 'จำแนกระดับรายการด้วยค่ามัธยฐานหมวดหมู่',
-    badgeModelTagged: 'Model Tagged',
-    doughnutCenterLabel: 'สัดส่วน Wants',
-    legendNeeds: 'Needs (รายจ่ายจำเป็น)',
-    legendWants: 'Wants (ตามใจ/ฟุ่มเฟือย)',
+    chartDoughnutSubtitle: 'จำแนกรายจ่ายจำเป็นเทียบความต้องการระดับรายการ',
+    labelNeedsShort: 'Needs',
+    labelWantsShort: 'Wants',
+    nwTakeaway: 'ภาพรวมสัดส่วนรายจ่าย',
+    nwDetail: 'สัดส่วน Wants ที่สูงจะเพิ่มความอ่อนไหวต่อการใช้จ่ายรอบดึกและช่วงเงินเดือนออก',
+    legendNeeds: 'Needs (สิ่งจำเป็น)',
+    legendWants: 'Wants (ความต้องการ)',
 
-    chartTrendTitle: 'แนวโน้มรายจ่ายและ Impulse รายเดือน',
-    chartTrendSubtitle: 'เปรียบเทียบยอดใช้จ่ายรวมกับยอด Impulse Buying ตลอด 12 เดือน',
-    legendTotalSpend: 'ยอดใช้จ่ายรวม',
-    legendImpulseSpend: 'Impulse (เส้นประ)',
+    chartCategoryTitle: 'รายจ่ายแยกตามหมวดหมู่ (Needs vs Wants)',
+    chartCategorySubtitle: 'กระจายรายจ่ายทั้ง 6 หมวดหมู่ที่จัดโดยโมเดล NLP',
+    catLedgerHeading: 'ตารางสรุปหมวดหมู่ (คลิกเพื่อดูรายการ)',
+    catClickHint: 'คลิกแถวเพื่อกรองหน้าธุรกรรม →',
 
-    chartCategoryTitle: 'สัดส่วนรายหมวดหมู่ (Needs vs Wants)',
-    chartCategorySubtitle: 'การกระจายตัวของรายจ่ายทั้ง 6 หมวดหมู่ NLP — คลิกหมวดด้านล่างเพื่อกรองตารางรายการ',
-    pillAllCategories: 'ทุกหมวดหมู่',
-
-    heatmapTitle: 'ตารางความหนาแน่นการใช้จ่าย 7×24',
-    heatmapBadge: '7 วัน × 24 ชั่วโมง',
-    heatmapSubtitle: 'วิเคราะห์ความถี่รายจ่ายรายชั่วโมง เน้นช่วงเสี่ยงรอบดึก (23:00–02:00) เลื่อนเมาส์ โฟกัส หรือคลิกเพื่อดูรายละเอียด',
+    heatmapTitle: 'แผนที่ความร้อน 7×24 ชั่วโมง',
+    heatmapSubtitle: 'วิเคราะห์ความหนาแน่นรายชั่วโมงและช่วงเสี่ยงรอบดึก (23:00–02:59 น.)',
     heatmapLess: 'น้อย',
     heatmapMore: 'มาก',
-    heatmapImpulseLegend: 'เสี่ยง Impulse รอบดึก',
-    heatmapInspectorLoading: 'กำลังโหลดข้อมูลตารางรายชั่วโมง...',
+    heatmapImpulseLegend: 'ช่วงเสี่ยงรอบดึก',
+    heatmapInspectorLoading: 'กำลังโหลดตารางเวลา 7×24...',
     heatmapHourCol: 'วัน \\ ชม.',
     inspectorSlotLabel: 'ช่วงเวลาที่เลือก',
+    inspectorWindowLabel: 'สถานะช่วงเวลา',
     inspectorSpend: 'ยอดใช้จ่ายรวม',
     inspectorTx: 'จำนวนรายการ',
-    inspectorImpulse: 'เข้าข่าย Impulse',
+    inspectorImpulse: 'พบ Impulse',
     inspectorLateNight: 'ช่วงเสี่ยงรอบดึก',
     inspectorNormalWindow: 'ช่วงเวลาปกติ',
+    hmKeyHint: 'คำแนะนำ: ชี้เมาส์ คลิก หรือกด Tab + Enter ที่ช่องเวลาใดก็ได้เพื่อดูรายละเอียด',
 
-    simTitle: 'จำลองการทำนาย AI แบบสด',
-    simBadge: 'ประมวลผลทันที',
-    simSubtitle: 'ทดสอบรายการใช้จ่ายใหม่แบบ Real-time โดยใช้โมดูลเดียวกับการเทรน (Zero Train-Serve Skew)',
-    simPresetsLabel: 'ตัวอย่างทดสอบสำเร็จรูป',
-    presetLateFood: 'GrabFood รอบดึก',
-    presetLunch: 'ข้าวเที่ยงปกติ',
+    simTitle: 'ระบบทำนายและจำลองความเสี่ยง AI แบบเรียลไทม์',
+    simSubtitle: 'ทดสอบจัดหมวดหมู่ไทย/อังกฤษ และประเมินความเสี่ยง Impulse แบบ Hybrid v1/v2 จากไปป์ไลน์จริง',
+    simPresetsLabel: 'ตัวอย่างด่วน:',
+    presetLateFood: 'สั่งอาหารดึก GrabFood',
+    presetLunch: 'ข้าวเที่ยงวันทำงาน',
     presetShopee: 'Shopee วันเงินเดือนออก',
-    simErrorTitle: 'ไม่สามารถประมวลผลคำทำนายได้',
-    simErrMerchant: 'กรุณากรอกชื่อร้านค้า (Merchant)',
-    simErrAmount: 'กรุณากรอกยอดเงินที่มากกว่า 0',
-    simErrDateTime: 'กรุณาระบุวันที่และเวลาให้ครบถ้วน',
+    simErrorTitle: 'ไม่สามารถทำนายรายการได้',
+    simErrMerchant: 'กรุณาระบุชื่อร้านค้า',
+    simErrAmount: 'กรุณาระบุจำนวนเงินที่มากกว่า 0 บาท',
+    simErrDateTime: 'กรุณาระบุทั้งวันที่และเวลาให้ครบถ้วน',
 
-    labelMerchant: 'ชื่อร้านค้า (Merchant) *',
-    phMerchant: 'เช่น GrabFood Delivery, Shopee, 7-Eleven, BTS',
+    labelMerchant: 'ชื่อร้านค้า *',
+    phMerchant: 'เช่น GrabFood Delivery, Shopee, 7-Eleven',
     labelMemo: 'บันทึกช่วยจำ (Memo)',
-    phMemo: 'เช่น สั่งพิซซ่ามื้อดึก, กดสั่งโปร Flash Sale',
-    labelAmount: 'ยอดเงิน (บาท) *',
+    phMemo: 'เช่น สั่งพิซซ่ามื้อดึก, โปร Flash Sale',
+    labelAmount: 'จำนวนเงิน (บาท) *',
     labelDate: 'วันที่ *',
     labelTime: 'เวลา *',
     btnRunInference: 'ประมวลผลด้วย AI',
-    btnRunningInference: 'กำลังประมวลผล...',
+    btnRunningInference: 'กำลังประมวลผลด้วย AI...',
 
-    outputTitle: 'ผลการวิเคราะห์จาก AI',
+    outputTitle: 'ผลลัพธ์การประมวลผล AI',
     outputReadyBadge: 'พร้อมรับข้อมูล',
-    outputEmptyTitle: 'กรอกรายการหรือเลือกตัวอย่างด้านซ้ายเพื่อทดสอบ AI',
-    outputEmptyDesc: 'ระบบจะทำนายหมวดหมู่ NLP, จำแนก Needs/Wants และประเมินความเสี่ยงทั้ง v1 Rule-Based และ v2 ML',
-    outputCatLabel: 'หมวดหมู่ที่จำแนกได้ (NLP)',
-    outputNwLabel: 'การจำแนก Needs vs Wants',
-    outputV1Label: 'Impulse Risk Score (v1 Rule-Based)',
+    outputEmptyTitle: 'กรอกข้อมูลรายการหรือเลือกตัวอย่างด้านบนเพื่อทดสอบ',
+    outputEmptyDesc: 'แสดงผลหมวดหมู่จากโมเดล NLP การแยก Needs vs Wants และคะแนนความเสี่ยง v1 + v2 ML',
+    outputCatLabel: 'หมวดหมู่ที่ทำนายได้ (NLP)',
+    outputNwLabel: 'ความจำเป็น (Needs vs Wants)',
+    outputV1Label: 'คะแนนกฎเกณฑ์ v1',
     outputV2Label: 'ความน่าจะเป็น v2 ML',
-    chipLate: 'รอบดึก (25)',
-    chipPayday: 'เงินเดือนออก (25)',
-    chipWants: 'Wants (20)',
-    chipAnomaly: 'ยอดผิดปกติ (30)',
+    kvLateNight: 'ความเสี่ยงรอบดึก (23:00–02:59)',
+    kvPayday: 'ช่วงวันเงินเดือนออก (25–28)',
+    kvWantsBonus: 'คะแนนเพิ่มหมวด Wants',
+    kvAnomaly: 'ความผิดปกติยอดเงิน (Z-Score)',
     ptsSuffix: 'คะแนน',
     confPrefix: 'ความมั่นใจ',
-    needsLabelFull: 'Needs (จำเป็น)',
-    wantsLabelFull: 'Wants (ฟุ่มเฟือย)',
-    riskHigh: 'ความเสี่ยงสูง (High Risk Nudge)',
-    riskModerate: 'ความเสี่ยงปานกลาง (Moderate Risk)',
-    riskLow: 'ความเสี่ยงต่ำ (Low Risk)',
-    nudgeAlertTitle: 'แจ้งเตือนสติก่อนจ่าย (Proactive Nudge)',
-    nudgeAlertBody: 'รายการนี้มีสัญญาณความเสี่ยงใช้จ่ายตามอารมณ์สูง แนะนำให้รอทบทวน 24 ชั่วโมงก่อนตัดสินใจซื้อ',
+    needsLabelFull: 'Needs (สิ่งจำเป็น)',
+    wantsLabelFull: 'Wants (ตามความต้องการ)',
+    riskHigh: 'ความเสี่ยงสูง (Nudge)',
+    riskModerate: 'ความเสี่ยงปานกลาง',
+    riskLow: 'ความเสี่ยงต่ำ',
+    nudgeTriggeredTitle: 'แจ้งเตือนสติ: Proactive Nudge ทำงาน',
+    nudgeClearedTitle: 'ความเสี่ยงอยู่ในระดับปลอดภัย',
+    nudgeTriggeredDesc: 'คะแนน v1 ({score}/100) ผ่านเกณฑ์แจ้งเตือน ≥ {thresh} และโมเดล v2 ML ประเมินความเสี่ยง {prob}%',
+    nudgeClearedDesc: 'คะแนน v1 อยู่ที่ {score}/100 (ต่ำกว่าเกณฑ์แจ้งเตือน {thresh} คะแนน · ML {prob}%)',
 
-    txTitle: 'ตารางสำรวจรายการธุรกรรม',
-    txSubtitle: 'ค้นหา กรอง และตรวจสอบรายการย้อนหลังพร้อมผล Needs/Wants และคะแนน Impulse',
-    txSearchLabel: 'ค้นหาร้านค้า, memo หรือหมวดหมู่',
-    phSearch: 'ค้นหาร้านค้า, memo, หมวดหมู่...',
-    txCatFilterLabel: 'กรองตามหมวดหมู่',
-    optAllCategories: 'ทุกหมวดหมู่',
-    txNudgeOnly: 'เฉพาะ Nudge',
-    btnResetFilters: 'ล้างตัวกรอง',
+    txTitle: 'ตารางรายการธุรกรรม',
+    txSubtitle: 'รายการที่ผ่านการให้คะแนนความเสี่ยงแล้ว พร้อมค้นหาและกรองตามหมวดหมู่หรือ Nudge',
+    phSearch: 'ค้นหาชื่อร้านค้า หรือบันทึกช่วยจำ...',
+    pillAllCategories: 'ทุกหมวดหมู่',
+    labelNudgeOnly: 'เฉพาะรายการแจ้งเตือน Nudge (≥ 70)',
+    btnResetFilters: 'รีเซ็ตตัวกรอง',
     thDateTime: 'วัน / เวลา',
-    thMerchant: 'ร้านค้า & บันทึก',
-    thAmount: 'ยอดเงิน (฿)',
+    thMerchant: 'ร้านค้าและบันทึกช่วยจำ',
     thCategory: 'หมวดหมู่',
-    thNeedsWants: 'Needs / Wants',
-    thScore: 'Impulse Score',
-    thNudge: 'Nudge Alert',
-    txEmptyTitle: 'ไม่พบรายการที่ตรงกับเงื่อนไข',
-    txEmptyDesc: 'ลองปรับคำค้นหา ตัวกรองหมวดหมู่ หรือยกเลิกตัวกรองเฉพาะ Nudge',
-    nudgeBadgeText: 'Nudge',
-    pageShowing: 'แสดง',
-    pageOf: 'จาก',
-    pageItems: 'รายการ',
+    thTxCount: 'จำนวน',
+    thShare: 'สัดส่วน',
+    thTotal: 'ยอดรวม (บาท)',
+    thTag: 'ประเภท',
+    thAmount: 'จำนวนเงิน (บาท)',
+    thScore: 'คะแนน',
+    thNudge: 'สถานะ',
+    nudgeBadgeText: 'แจ้งเตือน Nudge',
+    txEmptyTitle: 'ไม่พบรายการธุรกรรมที่ตรงกับเงื่อนไข',
+    txEmptyDesc: 'ลองล้างคำค้นหาหรือเปลี่ยนตัวกรองหมวดหมู่',
     pageWord: 'หน้า',
     btnPrev: 'ก่อนหน้า',
     btnNext: 'ถัดไป',
 
-    modalTitle: 'ค่าประสิทธิภาพโมเดล AI และความโปร่งใสในการประเมิน',
-    modalSubtitle: 'ข้อมูลตัวเลขจริงจาก /api/metrics',
-    modalLoading: 'กำลังโหลดค่าประเมินโมเดล...',
-    footerLeft: 'SmartSpend AI — พอร์ตโฟลิโอ Applied NLP & Behavioral Finance',
+    benchmarksTitle: 'รายงานประเมินประสิทธิภาพโมเดล',
+    benchmarksSubtitle: 'ผลทดสอบ Phase 1 การจัดหมวดหมู่ไทย/อังกฤษ และ Phase 2 การประเมิน Needs/Wants + Impulse Risk',
+    benchmarksLoading: 'กำลังโหลดผลประเมินโมเดลจาก API...',
+    bmActiveCat: 'โมเดลจัดหมวดหมู่ปัจจุบัน',
+    bmActiveImp: 'โมเดลทำนาย Impulse v2',
+    bmThresh: 'เกณฑ์แจ้งเตือน Nudge',
+    bmP1Heading: 'Phase 1 — การจัดหมวดหมู่ภาษาไทย/อังกฤษ (ชุดทดสอบ 662 รายการ · 20% ร้านค้าใหม่)',
+    bmP1Seen: 'ความแม่นยำร้านค้าเคยเห็น',
+    bmP1Unseen: 'ความแม่นยำร้านค้าใหม่ (Unseen)',
+    bmP1Gap: 'ช่องว่าง Generalization',
+    bmP2Heading: 'Phase 2 — Needs vs Wants และ Impulse Risk Scoring (v1 vs v2 ML)',
+    bmTransparencyTitle: 'คำชี้แจงเรื่องชุดข้อมูลจำลอง (Methodological Transparency)',
 
-    catNames: {
-      food: 'อาหาร (Food)',
-      shopping: 'ช้อปปิ้ง (Shopping)',
-      transport: 'เดินทาง (Transport)',
-      bills: 'บิล/ค่าใช้จ่าย (Bills)',
-      entertainment: 'บันเทิง (Entertainment)',
-      other: 'อื่นๆ (Other)'
-    }
+    cat_food: 'อาหาร',
+    cat_shopping: 'ช้อปปิ้ง',
+    cat_bills: 'บิลและสาธารณูปโภค',
+    cat_transport: 'เดินทาง',
+    cat_entertainment: 'บันเทิง',
+    cat_other: 'อื่นๆ'
   }
 };
 
@@ -307,6 +328,8 @@ const PRESETS = {
 const appState = {
   lang: 'en',
   theme: 'light',
+  activeTab: 'overview',
+  chartsDirty: true,
   nudgeThreshold: 70,
   currentPage: 0,
   pageSize: 25,
@@ -321,15 +344,15 @@ const appState = {
   transactionsData: null,
   metricsData: null,
   lastPrediction: null,
-  charts: {},
-  lastFocusBeforeModal: null
+  charts: {}
 };
 
 document.addEventListener('DOMContentLoaded', async () => {
   initPreferences();
   setupEventListeners();
-  setupScrollSpy();
   applyLanguage();
+  const initialTab = resolveTabFromHash();
+  switchTab(initialTab, false);
   await initializeDashboard();
 });
 
@@ -346,28 +369,71 @@ function getThemeTokens() {
   const s = getComputedStyle(document.documentElement);
   const v = (name, fallback) => s.getPropertyValue(name).trim() || fallback;
   return {
-    textPrimary: v('--text-primary', '#0F172A'),
-    textSecondary: v('--text-secondary', '#475569'),
-    borderDefault: v('--border-default', '#E2E8F0'),
+    textPrimary: v('--text-primary', '#09090b'),
+    textSecondary: v('--text-secondary', '#52525b'),
+    textMuted: v('--text-muted', '#71717a'),
+    hairline: v('--hairline', '#e4e4e7'),
+    bgSubtle: v('--bg-subtle', '#f4f4f5'),
+    ctaBg: v('--cta-bg', '#09090b'),
+    ctaText: v('--cta-text', '#ffffff'),
     needs: v('--semantic-needs', '#059669'),
-    wants: v('--semantic-wants', '#DC2626'),
-    chartTotal: v('--chart-total', '#1E40AF'),
-    chartTotalFill: v('--chart-total-fill', 'rgba(30, 64, 175, 0.10)'),
-    chartImpulse: v('--chart-impulse', '#DC2626'),
-    chartImpulseFill: v('--chart-impulse-fill', 'rgba(220, 38, 38, 0.08)'),
-    chartGrid: v('--chart-grid', '#E2E8F0'),
-    chartTick: v('--chart-tick', '#475569'),
-    chartBorder: v('--chart-border', '#FFFFFF'),
-    tooltipBg: v('--tooltip-bg', '#0F172A'),
-    tooltipText: v('--tooltip-text', '#F8FAFC'),
-    hm0: v('--hm-0', '#E2E8F0'),
-    hm1: v('--hm-1', '#BBF7D0'),
-    hm2: v('--hm-2', '#4ADE80'),
-    hm3: v('--hm-3', '#16A34A'),
-    hm4: v('--hm-4', '#166534'),
-    hmLateBg: v('--hm-late-bg', '#FEF2F2'),
-    hmLateText: v('--hm-late-text', '#B91C1C')
+    needsText: v('--semantic-needs-text', '#047857'),
+    needsSoft: v('--semantic-needs-soft', 'rgba(5, 150, 105, 0.08)'),
+    wants: v('--semantic-wants', '#dc2626'),
+    wantsText: v('--semantic-wants-text', '#b91c1c'),
+    wantsSoft: v('--semantic-wants-soft', 'rgba(220, 38, 38, 0.08)'),
+    chartTotal: v('--chart-total', '#09090b'),
+    chartTotalFill: v('--chart-total-fill', 'rgba(9, 9, 11, 0.05)'),
+    chartImpulse: v('--chart-impulse', '#dc2626'),
+    chartImpulseFill: v('--chart-impulse-fill', 'rgba(220, 38, 38, 0.06)'),
+    chartGrid: v('--chart-grid', '#f4f4f5'),
+    chartTick: v('--chart-tick', '#71717a'),
+    chartBorder: v('--chart-border', '#ffffff'),
+    tooltipBg: v('--tooltip-bg', '#09090b'),
+    tooltipText: v('--tooltip-text', '#ffffff'),
+    hm0: v('--hm-0', '#f4f4f5'),
+    hm1: v('--hm-1', '#bbf7d0'),
+    hm2: v('--hm-2', '#4ade80'),
+    hm3: v('--hm-3', '#16a34a'),
+    hm4: v('--hm-4', '#14532d'),
+    hmImpulseBorder: v('--hm-impulse-border', '#dc2626')
   };
+}
+
+function resolveTabFromHash() {
+  const hash = (window.location.hash || '').replace('#', '').toLowerCase();
+  return VALID_TABS.includes(hash) ? hash : 'overview';
+}
+
+function switchTab(tabId, updateHash = true) {
+  const target = VALID_TABS.includes(tabId) ? tabId : 'overview';
+  appState.activeTab = target;
+
+  VALID_TABS.forEach((id) => {
+    const panel = document.getElementById(`panel-${id}`);
+    if (panel) panel.classList.toggle('hidden', id !== target);
+  });
+
+  document.querySelectorAll('[role="tab"][data-tab]').forEach((btn) => {
+    const isActive = btn.getAttribute('data-tab') === target;
+    btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+  });
+
+  if (updateHash && window.location.hash !== `#${target}`) {
+    window.history.pushState(null, '', `#${target}`);
+  }
+
+  if (target === 'overview' && appState.summaryData) {
+    requestAnimationFrame(() => {
+      if (appState.chartsDirty) {
+        renderOverviewCharts(appState.summaryData);
+      } else {
+        Object.values(appState.charts).forEach((chart) => {
+          if (chart && typeof chart.resize === 'function') chart.resize();
+        });
+      }
+    });
+  }
 }
 
 function initPreferences() {
@@ -377,24 +443,17 @@ function initPreferences() {
     const savedLang = localStorage.getItem('smartspend-lang');
     appState.lang = savedLang === 'th' ? 'th' : 'en';
   } catch (e) {
-    appState.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    appState.theme = 'light';
     appState.lang = 'en';
   }
   syncThemeUI();
-  syncLanguageButtons();
 }
 
 function syncThemeUI() {
   const isDark = appState.theme === 'dark';
   document.documentElement.classList.toggle('dark', isDark);
-
-  const btnTheme = document.getElementById('btn-theme-toggle');
-  const iconMoon = document.getElementById('icon-moon');
-  const iconSun = document.getElementById('icon-sun');
-
-  if (btnTheme) btnTheme.setAttribute('aria-pressed', String(isDark));
-  if (iconMoon) iconMoon.classList.toggle('hidden', isDark);
-  if (iconSun) iconSun.classList.toggle('hidden', !isDark);
+  ['icon-sun', 'icon-sun-mob'].forEach((id) => document.getElementById(id)?.classList.toggle('hidden', !isDark));
+  ['icon-moon', 'icon-moon-mob'].forEach((id) => document.getElementById(id)?.classList.toggle('hidden', isDark));
 }
 
 function toggleTheme() {
@@ -407,208 +466,147 @@ function toggleTheme() {
 }
 
 function syncLanguageButtons() {
-  const btnEn = document.getElementById('btn-lang-en');
-  const btnTh = document.getElementById('btn-lang-th');
-  const isEn = appState.lang === 'en';
-  document.documentElement.lang = isEn ? 'en' : 'th';
-
-  const setBtnState = (btn, active) => {
-    if (!btn) return;
-    btn.setAttribute('aria-pressed', String(active));
-    if (active) {
-      btn.style.backgroundColor = 'var(--bg-surface)';
-      btn.style.color = 'var(--text-primary)';
-      btn.style.boxShadow = 'var(--shadow-card)';
-    } else {
-      btn.style.backgroundColor = 'transparent';
-      btn.style.color = 'var(--text-secondary)';
-      btn.style.boxShadow = 'none';
-    }
-  };
-
-  setBtnState(btnEn, isEn);
-  setBtnState(btnTh, !isEn);
+  document.querySelectorAll('[data-lang]').forEach((btn) => {
+    const active = btn.getAttribute('data-lang') === appState.lang;
+    btn.style.backgroundColor = active ? 'var(--cta-bg)' : 'transparent';
+    btn.style.color = active ? 'var(--cta-text)' : 'var(--text-secondary)';
+  });
 }
 
 function setLanguage(lang) {
-  if (lang !== 'en' && lang !== 'th') return;
-  appState.lang = lang;
+  appState.lang = lang === 'th' ? 'th' : 'en';
   try {
-    localStorage.setItem('smartspend-lang', lang);
+    localStorage.setItem('smartspend-lang', appState.lang);
   } catch (e) {}
-  syncLanguageButtons();
   applyLanguage();
   reRenderVisuals();
 }
 
 function applyLanguage() {
-  document.querySelectorAll('[data-i18n]').forEach(el => {
+  document.documentElement.lang = appState.lang === 'th' ? 'th' : 'en';
+  syncLanguageButtons();
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
     const key = el.getAttribute('data-i18n');
     const val = t(key);
     if (val) el.textContent = val;
   });
 
-  const merchantInput = document.getElementById('input-merchant');
-  const memoInput = document.getElementById('input-memo');
-  const searchInput = document.getElementById('table-search');
-  if (merchantInput) merchantInput.placeholder = t('phMerchant');
-  if (memoInput) memoInput.placeholder = t('phMemo');
-  if (searchInput) searchInput.placeholder = t('phSearch');
+  document.querySelectorAll('[data-i18n-ph]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-ph');
+    const val = t(key);
+    if (val) el.placeholder = val;
+  });
+
+  updateSidebarStatusText();
+}
+
+function updateSidebarStatusText() {
+  const el = document.getElementById('sidebar-status-text');
+  if (!el) return;
+  const rowsText = appState.totalCount ? appState.totalCount.toLocaleString() : '1,646';
+  const unit = appState.lang === 'th' ? 'รายการ' : 'rows';
+  el.textContent = `${t('apiOnline')} · ${rowsText} ${unit}`;
 }
 
 function reRenderVisuals() {
-  if (appState.summaryData) {
-    renderSummaryDOM(appState.summaryData);
-    renderNeedsWantsChart(appState.summaryData.needs_amount, appState.summaryData.wants_amount);
-    renderMonthlyTrendChart(appState.summaryData.monthly_trend);
-    renderCategoryBreakdownChart(appState.summaryData.category_breakdown);
-    renderCategoryQuickPills(appState.summaryData.category_breakdown);
-  }
-  if (appState.heatmapData) {
-    renderHeatmap(appState.heatmapData);
-  }
-  if (appState.transactionsData) {
-    renderTransactionsTable(appState.transactionsData);
-  }
-  if (appState.lastPrediction) {
-    renderPredictionResult(appState.lastPrediction);
-  }
-  if (appState.metricsData) {
-    renderMetricsModalBody(appState.metricsData);
-  }
+  appState.chartsDirty = true;
+  if (appState.summaryData) renderSummaryDOM(appState.summaryData);
+  if (appState.heatmapData) renderHeatmap(appState.heatmapData);
+  if (appState.transactionsData) renderTransactionsTable(appState.transactionsData);
+  if (appState.lastPrediction) renderPredictionResult(appState.lastPrediction);
+  if (appState.metricsData) renderBenchmarksBody(appState.metricsData);
 }
 
 function setupEventListeners() {
-  // Language toggle
-  document.getElementById('btn-lang-en')?.addEventListener('click', () => setLanguage('en'));
-  document.getElementById('btn-lang-th')?.addEventListener('click', () => setLanguage('th'));
+  // Primary sidebar + mobile underline tabs
+  document.querySelectorAll('[role="tab"][data-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab'), true));
+  });
 
-  // Theme toggle
+  // Inline cross-tab jump triggers
+  document.querySelectorAll('[data-tab-jump]').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab-jump'), true));
+  });
+
+  window.addEventListener('hashchange', () => {
+    switchTab(resolveTabFromHash(), false);
+  });
+
+  // Theme & Language & Refresh controls (desktop + mobile)
   document.getElementById('btn-theme-toggle')?.addEventListener('click', toggleTheme);
-
-  // Refresh button
-  const btnRefresh = document.getElementById('btn-refresh');
-  if (btnRefresh) {
-    btnRefresh.addEventListener('click', async () => {
-      const icon = document.getElementById('icon-refresh');
-      if (icon && !prefersReducedMotion()) icon.classList.add('animate-spin');
-      await initializeDashboard();
-      if (icon) setTimeout(() => icon.classList.remove('animate-spin'), 500);
-    });
-  }
-
-  // Benchmarks Modal
-  const modal = document.getElementById('modal-metrics');
-  const btnOpenMetrics = document.getElementById('btn-open-metrics');
-  const btnCloseMetrics = document.getElementById('btn-close-metrics');
-
-  const openMetricsModal = async () => {
-    appState.lastFocusBeforeModal = document.activeElement;
-    if (!appState.metricsData) await loadMetricsConfig();
-    if (appState.metricsData) renderMetricsModalBody(appState.metricsData);
-    modal?.classList.remove('hidden');
-    btnCloseMetrics?.focus();
-  };
-
-  const closeMetricsModal = () => {
-    modal?.classList.add('hidden');
-    if (appState.lastFocusBeforeModal && typeof appState.lastFocusBeforeModal.focus === 'function') {
-      appState.lastFocusBeforeModal.focus();
-    }
-  };
-
-  btnOpenMetrics?.addEventListener('click', openMetricsModal);
-  btnCloseMetrics?.addEventListener('click', closeMetricsModal);
-  modal?.addEventListener('click', (e) => {
-    if (e.target === modal) closeMetricsModal();
+  document.getElementById('btn-theme-toggle-mob')?.addEventListener('click', toggleTheme);
+  document.querySelectorAll('[data-lang]').forEach((btn) => {
+    btn.addEventListener('click', () => setLanguage(btn.getAttribute('data-lang')));
   });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
-      closeMetricsModal();
-    }
-  });
+  document.getElementById('btn-refresh')?.addEventListener('click', initializeDashboard);
+  document.getElementById('btn-refresh-mob')?.addEventListener('click', initializeDashboard);
 
-  // Preset Buttons
-  document.querySelectorAll('.btn-preset').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      const targetBtn = e.currentTarget;
-      const presetKey = targetBtn.dataset.preset;
-      const data = PRESETS[presetKey];
-      if (!data) return;
-
-      document.getElementById('input-merchant').value = data.merchant;
-      document.getElementById('input-memo').value = data.memo;
-      document.getElementById('input-amount').value = data.amount;
-      document.getElementById('input-date').value = data.date;
-      document.getElementById('input-time').value = data.time;
+  // Live Predictor presets
+  Object.entries({
+    'preset-late-food': 'late-food',
+    'preset-lunch': 'lunch',
+    'preset-shopee': 'shopee-payday'
+  }).forEach(([btnId, presetKey]) => {
+    document.getElementById(btnId)?.addEventListener('click', () => {
+      const p = PRESETS[presetKey];
+      document.getElementById('input-merchant').value = p.merchant;
+      document.getElementById('input-memo').value = p.memo;
+      document.getElementById('input-amount').value = p.amount;
+      document.getElementById('input-date').value = p.date;
+      document.getElementById('input-time').value = p.time;
       hidePredictError();
-
-      document.querySelectorAll('.btn-preset').forEach(b => {
-        b.style.borderColor = 'var(--border-default)';
-        b.style.backgroundColor = 'var(--bg-subtle)';
-        b.style.color = 'var(--text-primary)';
-      });
-      targetBtn.style.borderColor = 'var(--brand-primary)';
-      targetBtn.style.backgroundColor = 'var(--brand-soft)';
-      targetBtn.style.color = 'var(--brand-soft-text)';
     });
   });
 
-  // Live Predict Form Submission
-  document.getElementById('predict-form')?.addEventListener('submit', handleLivePrediction);
+  document.getElementById('live-predict-form')?.addEventListener('submit', handleLivePrediction);
 
-  // Transaction Search & Clear
-  const searchInput = document.getElementById('table-search');
-  const btnClearSearch = document.getElementById('btn-clear-search');
-  if (searchInput) {
-    let debounceTimer;
-    searchInput.addEventListener('input', (e) => {
-      const val = e.target.value;
-      btnClearSearch?.classList.toggle('hidden', val.trim().length === 0);
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => {
-        appState.searchQuery = val;
-        appState.currentPage = 0;
-        syncResetButton();
-        loadTransactions();
-      }, 280);
-    });
-  }
-  btnClearSearch?.addEventListener('click', () => {
-    if (searchInput) {
-      searchInput.value = '';
-      searchInput.focus();
-    }
-    btnClearSearch.classList.add('hidden');
+  // Transactions filters
+  const searchInput = document.getElementById('filter-search');
+  const clearBtn = document.getElementById('btn-clear-search');
+  let searchTimer;
+
+  searchInput?.addEventListener('input', (e) => {
+    const val = e.target.value;
+    clearBtn?.classList.toggle('hidden', !val.trim());
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      appState.searchQuery = val;
+      appState.currentPage = 0;
+      syncResetButton();
+      loadTransactions();
+    }, 300);
+  });
+
+  clearBtn?.addEventListener('click', () => {
+    if (searchInput) searchInput.value = '';
+    clearBtn.classList.add('hidden');
     appState.searchQuery = '';
     appState.currentPage = 0;
     syncResetButton();
     loadTransactions();
   });
 
-  // Category Dropdown
-  document.getElementById('table-category-filter')?.addEventListener('change', (e) => {
+  document.getElementById('filter-category')?.addEventListener('change', (e) => {
     selectCategoryFilter(e.target.value, false);
   });
 
-  // Nudge Toggle
-  document.getElementById('toggle-nudge-only')?.addEventListener('change', (e) => {
+  document.getElementById('filter-nudge-only')?.addEventListener('change', (e) => {
     appState.isNudgeOnly = e.target.checked;
     appState.currentPage = 0;
     syncResetButton();
     loadTransactions();
   });
 
-  // Reset Filters
   document.getElementById('btn-reset-filters')?.addEventListener('click', resetTransactionFilters);
 
-  // Pagination
   document.getElementById('btn-prev-page')?.addEventListener('click', () => {
     if (appState.currentPage > 0) {
       appState.currentPage--;
       loadTransactions();
     }
   });
+
   document.getElementById('btn-next-page')?.addEventListener('click', () => {
     const maxPage = Math.max(0, Math.ceil(appState.filteredCount / appState.pageSize) - 1);
     if (appState.currentPage < maxPage) {
@@ -618,102 +616,86 @@ function setupEventListeners() {
   });
 }
 
-function setupScrollSpy() {
-  const sections = ['section-overview', 'section-categories', 'section-heatmap', 'section-simulator', 'section-transactions'];
-  if (!('IntersectionObserver' in window)) return;
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const id = entry.target.id;
-        document.querySelectorAll('[data-nav-target]').forEach(link => {
-          const isActive = link.getAttribute('data-nav-target') === id;
-          link.setAttribute('aria-current', isActive ? 'true' : 'false');
-        });
-      }
-    });
-  }, { rootMargin: '-25% 0px -65% 0px', threshold: 0.01 });
-
-  sections.forEach(id => {
-    const el = document.getElementById(id);
-    if (el) observer.observe(el);
-  });
-}
-
 async function initializeDashboard() {
   try {
-    await loadMetricsConfig();
     await Promise.all([
+      loadMetricsConfig(),
       loadSummary(),
       loadHeatmap(),
       loadTransactions()
     ]);
-
-    // Default form date/time in local time if empty
-    const now = new Date();
-    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    const dateInput = document.getElementById('input-date');
-    const timeInput = document.getElementById('input-time');
-    if (dateInput && !dateInput.value) dateInput.value = todayStr;
-    if (timeInput && !timeInput.value) timeInput.value = timeStr;
+    updateSidebarStatusText();
   } catch (err) {
-    console.error('[Dashboard Init Error]', err);
+    console.error('Initialization failed:', err);
   }
 }
 
 async function loadMetricsConfig() {
   try {
     const res = await fetch('/api/metrics');
-    if (res.ok) {
-      const data = await res.json();
-      appState.metricsData = data;
-      appState.nudgeThreshold = data.nudge_threshold || 70;
-      const elThresh = document.getElementById('kpi-nudge-thresh');
-      if (elThresh) elThresh.textContent = appState.nudgeThreshold;
+    if (!res.ok) return;
+    const data = await res.json();
+    appState.metricsData = data;
+    if (typeof data.nudge_threshold === 'number') {
+      appState.nudgeThreshold = data.nudge_threshold;
     }
+    renderBenchmarksBody(data);
   } catch (e) {
-    console.warn('Could not fetch metrics config, using default 70', e);
+    console.warn('Could not load metrics config:', e);
   }
 }
 
 async function loadSummary() {
   const res = await fetch('/api/summary');
-  if (!res.ok) throw new Error('Failed to load summary');
+  if (!res.ok) return;
   const data = await res.json();
   appState.summaryData = data;
-
+  appState.totalCount = data.total_transactions || appState.totalCount;
   renderSummaryDOM(data);
-  renderNeedsWantsChart(data.needs_amount, data.wants_amount);
-  renderMonthlyTrendChart(data.monthly_trend);
-  renderCategoryBreakdownChart(data.category_breakdown);
-  renderCategoryQuickPills(data.category_breakdown);
 }
 
 function renderSummaryDOM(data) {
-  document.getElementById('kpi-total-spend').textContent = `฿${data.total_spend.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  document.getElementById('kpi-total-tx').textContent = data.total_transactions.toLocaleString();
+  const fmtTHB = (val) => `฿${Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+  document.getElementById('kpi-total-spend').textContent = fmtTHB(data.total_spend);
+  document.getElementById('kpi-total-tx').textContent = data.total_transactions.toLocaleString();
   document.getElementById('kpi-needs-pct').textContent = `${data.needs_percentage}%`;
   document.getElementById('kpi-wants-pct').textContent = `${data.wants_percentage}%`;
-  document.getElementById('kpi-needs-bar').style.width = `${data.needs_percentage}%`;
-  document.getElementById('kpi-wants-bar').style.width = `${data.wants_percentage}%`;
-  document.getElementById('kpi-needs-amt').textContent = `฿${Math.round(data.needs_amount).toLocaleString()}`;
-  document.getElementById('kpi-wants-amt').textContent = `฿${Math.round(data.wants_amount).toLocaleString()}`;
 
-  document.getElementById('kpi-impulse-amt').textContent = `฿${data.impulse_spending_amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const needsBar = document.getElementById('kpi-needs-bar');
+  const wantsBar = document.getElementById('kpi-wants-bar');
+  if (needsBar) needsBar.style.width = `${data.needs_percentage}%`;
+  if (wantsBar) wantsBar.style.width = `${data.wants_percentage}%`;
+
+  document.getElementById('kpi-impulse-amount').textContent = fmtTHB(data.impulse_spending_amount);
   document.getElementById('kpi-impulse-pct').textContent = `${data.impulse_spending_percentage}%`;
-  document.getElementById('kpi-impulse-count').textContent = `${data.impulse_transactions_count.toLocaleString()} ${t('txUnitSuffix')}`;
-
+  document.getElementById('kpi-impulse-count').textContent = data.impulse_transactions_count.toLocaleString();
   document.getElementById('kpi-nudge-count').textContent = data.nudge_alerts_count.toLocaleString();
 
-  document.getElementById('doughnut-center-pct').textContent = `${data.wants_percentage}%`;
-  document.getElementById('legend-needs-val').textContent = `${data.needs_percentage}% (฿${data.needs_amount.toLocaleString()})`;
-  document.getElementById('legend-wants-val').textContent = `${data.wants_percentage}% (฿${data.wants_amount.toLocaleString()})`;
+  document.getElementById('center-wants-pct').textContent = `${data.wants_percentage}%`;
+  document.getElementById('legend-needs-amount').textContent = `${fmtTHB(data.needs_amount)} (${data.needs_percentage}%)`;
+  document.getElementById('legend-wants-amount').textContent = `${fmtTHB(data.wants_amount)} (${data.wants_percentage}%)`;
+
+  renderCategoryLedgerTable(data.category_breakdown);
+
+  if (appState.activeTab === 'overview') {
+    renderOverviewCharts(data);
+  } else {
+    appState.chartsDirty = true;
+  }
+}
+
+function renderOverviewCharts(data) {
+  renderNeedsWantsChart(data.needs_amount, data.wants_amount);
+  renderMonthlyTrendChart(data.monthly_trend);
+  renderCategoryBreakdownChart(data.category_breakdown);
+  appState.chartsDirty = false;
 }
 
 function renderNeedsWantsChart(needsAmt, wantsAmt) {
-  const ctx = document.getElementById('chart-needs-wants').getContext('2d');
+  const canvas = document.getElementById('chart-needs-wants');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
   const tokens = getThemeTokens();
   if (appState.charts.needsWants) appState.charts.needsWants.destroy();
 
@@ -725,15 +707,15 @@ function renderNeedsWantsChart(needsAmt, wantsAmt) {
         data: [needsAmt, wantsAmt],
         backgroundColor: [tokens.needs, tokens.wants],
         borderColor: tokens.chartBorder,
-        borderWidth: 3,
-        hoverOffset: 5
+        borderWidth: 2,
+        hoverOffset: 4
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      animation: { duration: prefersReducedMotion() ? 0 : 450 },
-      cutout: '74%',
+      animation: false,
+      cutout: '76%',
       plugins: {
         legend: { display: false },
         tooltip: {
@@ -741,7 +723,7 @@ function renderNeedsWantsChart(needsAmt, wantsAmt) {
           titleColor: tokens.tooltipText,
           bodyColor: tokens.tooltipText,
           padding: 10,
-          cornerRadius: 8,
+          cornerRadius: 6,
           callbacks: {
             label: (ctxItem) => {
               const val = ctxItem.raw;
@@ -757,7 +739,9 @@ function renderNeedsWantsChart(needsAmt, wantsAmt) {
 }
 
 function renderMonthlyTrendChart(monthlyTrends) {
-  const ctx = document.getElementById('chart-monthly-trend').getContext('2d');
+  const canvas = document.getElementById('chart-monthly-trend');
+  if (!canvas || !monthlyTrends) return;
+  const ctx = canvas.getContext('2d');
   const tokens = getThemeTokens();
   if (appState.charts.monthlyTrend) appState.charts.monthlyTrend.destroy();
 
@@ -776,10 +760,10 @@ function renderMonthlyTrendChart(monthlyTrends) {
           borderColor: tokens.chartTotal,
           backgroundColor: tokens.chartTotalFill,
           fill: true,
-          tension: 0.32,
-          borderWidth: 2.5,
+          tension: 0.28,
+          borderWidth: 2,
           pointStyle: 'circle',
-          pointRadius: 3.5,
+          pointRadius: 3,
           pointBackgroundColor: tokens.chartTotal
         },
         {
@@ -787,12 +771,12 @@ function renderMonthlyTrendChart(monthlyTrends) {
           data: impulseAmounts,
           borderColor: tokens.chartImpulse,
           backgroundColor: tokens.chartImpulseFill,
-          borderDash: [6, 4],
+          borderDash: [5, 4],
           fill: true,
-          tension: 0.32,
-          borderWidth: 2.5,
+          tension: 0.28,
+          borderWidth: 1.8,
           pointStyle: 'rectRot',
-          pointRadius: 4.5,
+          pointRadius: 3.5,
           pointBackgroundColor: tokens.chartImpulse
         }
       ]
@@ -800,14 +784,16 @@ function renderMonthlyTrendChart(monthlyTrends) {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      animation: { duration: prefersReducedMotion() ? 0 : 450 },
+      animation: false,
       scales: {
         x: {
-          grid: { color: tokens.chartGrid },
+          grid: { display: false },
+          border: { color: tokens.hairline },
           ticks: { color: tokens.chartTick, font: { size: 11, family: 'JetBrains Mono' } }
         },
         y: {
           grid: { color: tokens.chartGrid },
+          border: { display: false },
           ticks: {
             color: tokens.chartTick,
             font: { size: 11, family: 'JetBrains Mono' },
@@ -818,13 +804,15 @@ function renderMonthlyTrendChart(monthlyTrends) {
       plugins: {
         legend: { display: false },
         tooltip: {
+          mode: 'index',
+          intersect: false,
           backgroundColor: tokens.tooltipBg,
           titleColor: tokens.tooltipText,
           bodyColor: tokens.tooltipText,
           padding: 10,
-          cornerRadius: 8,
+          cornerRadius: 6,
           callbacks: {
-            label: ctxItem => ` ${ctxItem.dataset.label}: ฿${ctxItem.raw.toLocaleString()}`
+            label: ctxItem => ` ${ctxItem.dataset.label}: ฿${Number(ctxItem.raw).toLocaleString('en-US', { minimumFractionDigits: 2 })}`
           }
         }
       }
@@ -833,12 +821,11 @@ function renderMonthlyTrendChart(monthlyTrends) {
 }
 
 function getSortedCategories(categoryBreakdown) {
-  return Object.entries(categoryBreakdown || {}).sort((a, b) => b[1].total_amount - a[1].total_amount);
+  return Object.entries(categoryBreakdown).sort((a, b) => b[1].total_amount - a[1].total_amount);
 }
 
 function getCategoryLabel(catKey) {
-  const map = I18N[appState.lang]?.catNames || I18N.en.catNames;
-  return map[catKey] || catKey;
+  return t(`cat_${catKey.toLowerCase()}`) || catKey;
 }
 
 function renderCategoryBreakdownChart(categoryBreakdown) {
@@ -862,15 +849,15 @@ function renderCategoryBreakdownChart(categoryBreakdown) {
           label: t('labelNeedsShort'),
           data: needsSeries,
           backgroundColor: tokens.needs,
-          borderRadius: 4,
-          barPercentage: 0.65
+          borderRadius: 2,
+          barPercentage: 0.62
         },
         {
           label: t('labelWantsShort'),
           data: wantsSeries,
           backgroundColor: tokens.wants,
-          borderRadius: 4,
-          barPercentage: 0.65
+          borderRadius: 2,
+          barPercentage: 0.62
         }
       ]
     },
@@ -878,11 +865,12 @@ function renderCategoryBreakdownChart(categoryBreakdown) {
       indexAxis: 'y',
       responsive: true,
       maintainAspectRatio: false,
-      animation: { duration: prefersReducedMotion() ? 0 : 450 },
+      animation: false,
       scales: {
         x: {
           stacked: true,
           grid: { color: tokens.chartGrid },
+          border: { display: false },
           ticks: {
             color: tokens.chartTick,
             font: { size: 11, family: 'JetBrains Mono' },
@@ -892,7 +880,8 @@ function renderCategoryBreakdownChart(categoryBreakdown) {
         y: {
           stacked: true,
           grid: { display: false },
-          ticks: { color: tokens.textPrimary, font: { size: 12, weight: '600' } }
+          border: { color: tokens.hairline },
+          ticks: { color: tokens.textPrimary, font: { size: 12, weight: '500' } }
         }
       },
       plugins: {
@@ -902,12 +891,11 @@ function renderCategoryBreakdownChart(categoryBreakdown) {
           titleColor: tokens.tooltipText,
           bodyColor: tokens.tooltipText,
           padding: 10,
-          cornerRadius: 8,
+          cornerRadius: 6,
           callbacks: {
             afterBody: (items) => {
               if (!items.length) return '';
-              const idx = items[0].dataIndex;
-              const [, stat] = sorted[idx];
+              const [, stat] = sorted[items[0].dataIndex];
               return `\nTotal: ฿${stat.total_amount.toLocaleString()} (${stat.percentage_of_total}% · ${stat.transaction_count} ${t('txUnitSuffix')})`;
             },
             label: ctxItem => ` ${ctxItem.dataset.label}: ฿${ctxItem.raw.toLocaleString()}`
@@ -918,73 +906,61 @@ function renderCategoryBreakdownChart(categoryBreakdown) {
   });
 }
 
-function renderCategoryQuickPills(categoryBreakdown) {
-  const container = document.getElementById('category-quick-pills');
-  if (!container || !categoryBreakdown) return;
+function renderCategoryLedgerTable(categoryBreakdown) {
+  const tbody = document.getElementById('category-ledger-body');
+  if (!tbody || !categoryBreakdown) return;
 
   const sorted = getSortedCategories(categoryBreakdown);
-  const allActive = appState.selectedCategory === 'all';
-
-  let html = `
-    <button type="button" data-cat-pill="all"
-            class="min-h-[34px] px-3 py-1 rounded-full text-xs font-semibold cursor-pointer transition whitespace-nowrap"
-            style="${allActive
-              ? 'background-color: var(--brand-primary); color: var(--brand-on-primary);'
-              : 'background-color: var(--bg-subtle); color: var(--text-secondary); border: 1px solid var(--border-default);'}">
-      ${t('pillAllCategories')}
-    </button>
-  `;
-
-  sorted.forEach(([key, stat]) => {
-    const active = appState.selectedCategory === key;
-    html += `
-      <button type="button" data-cat-pill="${escapeHtml(key)}"
-              class="min-h-[34px] px-3 py-1 rounded-full text-xs font-semibold cursor-pointer transition whitespace-nowrap inline-flex items-center gap-1.5 tabular-nums"
-              style="${active
-                ? 'background-color: var(--brand-primary); color: var(--brand-on-primary);'
-                : 'background-color: var(--bg-subtle); color: var(--text-primary); border: 1px solid var(--border-default);'}">
-        <span>${escapeHtml(getCategoryLabel(key))}</span>
-        <span class="opacity-75 font-mono-num">${stat.percentage_of_total}%</span>
-      </button>
+  tbody.innerHTML = sorted.map(([key, stat]) => {
+    const label = escapeHtml(getCategoryLabel(key));
+    return `
+      <tr data-jump-cat="${escapeHtml(key)}" tabindex="0" role="button"
+          class="ss-row-hover cursor-pointer transition-colors ss-hairline"
+          aria-label="Filter transactions by ${label}">
+        <td class="py-2 pr-3 font-medium">${label}</td>
+        <td class="py-2 px-3 text-right tabular-nums" style="color: var(--text-secondary);">${stat.transaction_count}</td>
+        <td class="py-2 px-3 text-right tabular-nums" style="color: var(--text-secondary);">${stat.percentage_of_total.toFixed(2)}%</td>
+        <td class="py-2 pl-3 text-right tabular-nums font-medium">฿${stat.total_amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+      </tr>
     `;
-  });
+  }).join('');
 
-  container.innerHTML = html;
-  container.querySelectorAll('[data-cat-pill]').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      const cat = e.currentTarget.getAttribute('data-cat-pill');
-      selectCategoryFilter(cat, true);
+  tbody.querySelectorAll('tr[data-jump-cat]').forEach((row) => {
+    const jump = () => {
+      const cat = row.getAttribute('data-jump-cat');
+      selectCategoryFilter(cat, false);
+      switchTab('transactions', true);
+    };
+    row.addEventListener('click', jump);
+    row.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        jump();
+      }
     });
   });
 }
 
-function selectCategoryFilter(cat, scrollToTable) {
-  appState.selectedCategory = cat || 'all';
+function selectCategoryFilter(cat, switchToTx) {
+  appState.selectedCategory = cat;
   appState.currentPage = 0;
 
-  const selectEl = document.getElementById('table-category-filter');
-  if (selectEl) selectEl.value = appState.selectedCategory;
+  const selectEl = document.getElementById('filter-category');
+  if (selectEl) selectEl.value = cat;
 
-  if (appState.summaryData) {
-    renderCategoryQuickPills(appState.summaryData.category_breakdown);
-  }
   syncResetButton();
   loadTransactions();
 
-  if (scrollToTable) {
-    document.getElementById('section-transactions')?.scrollIntoView({
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth'
-    });
-  }
+  if (switchToTx) switchTab('transactions', true);
 }
 
 function formatDayName(rawDayStr) {
   if (!rawDayStr) return '';
-  if (appState.lang === 'en') {
-    const match = rawDayStr.match(/\(([^)]+)\)/);
-    return match ? match[1] : rawDayStr;
+  if (appState.lang === 'th') {
+    return rawDayStr.split(' (')[0].trim();
   }
-  return rawDayStr.split(' ')[0];
+  const match = rawDayStr.match(/\(([^)]+)\)/);
+  return match ? match[1] : rawDayStr;
 }
 
 async function loadHeatmap() {
@@ -993,7 +969,6 @@ async function loadHeatmap() {
   const data = await res.json();
   appState.heatmapData = data;
 
-  // Pick highest late-night impulse cell as initial inspector selection
   if (!appState.selectedHeatmapCell && data.matrix) {
     let bestD = 0;
     let bestH = 23;
@@ -1025,22 +1000,22 @@ function renderHeatmap(data) {
   const maxAmt = data.max_amount_cell || 1;
   const selected = appState.selectedHeatmapCell || { d: 0, h: 23 };
 
-  let html = `<div class="grid grid-cols-[76px_repeat(24,minmax(24px,1fr))] gap-1.5 text-center text-[11px]">`;
-  html += `<div class="py-1 font-semibold text-left" style="color: var(--text-muted);">${t('heatmapHourCol')}</div>`;
+  let html = `<div class="min-w-[680px] p-1 grid grid-cols-[72px_repeat(24,minmax(0,1fr))] gap-1 text-center text-xs">`;
+  html += `<div class="py-1 font-medium text-left" style="color: var(--text-muted);">${t('heatmapHourCol')}</div>`;
 
   for (let h = 0; h < 24; h++) {
     const isLate = (h >= 23 || h <= 2);
     html += `
-      <div class="py-1 rounded font-mono-num font-semibold"
-           style="${isLate ? `background-color: ${tokens.hmLateBg}; color: ${tokens.hmLateText};` : `color: var(--text-muted);`}">
-        ${String(h).padStart(2, '0')}
+      <div class="py-1 tabular-nums font-medium"
+           style="${isLate ? `color: ${tokens.wantsText};` : `color: var(--text-muted);`}">
+        ${h % 2 === 0 || isLate ? String(h).padStart(2, '0') : ''}
       </div>
     `;
   }
 
   for (let d = 0; d < 7; d++) {
     const dayLabel = formatDayName(days[d]);
-    html += `<div class="text-left font-semibold py-1.5 truncate pr-1" style="color: var(--text-secondary);">${escapeHtml(dayLabel)}</div>`;
+    html += `<div class="text-left font-medium py-1.5 pr-2 truncate">${escapeHtml(dayLabel)}</div>`;
 
     for (let h = 0; h < 24; h++) {
       const cell = matrix[d][h];
@@ -1052,25 +1027,25 @@ function renderHeatmap(data) {
       let bgColor = tokens.hm0;
       if (amt > 0) {
         const ratio = amt / maxAmt;
-        if (ratio > 0.6) bgColor = tokens.hm4;
-        else if (ratio > 0.3) bgColor = tokens.hm3;
-        else if (ratio > 0.1) bgColor = tokens.hm2;
+        if (ratio > 0.7) bgColor = tokens.hm4;
+        else if (ratio > 0.45) bgColor = tokens.hm3;
+        else if (ratio > 0.2) bgColor = tokens.hm2;
         else bgColor = tokens.hm1;
       }
 
-      const hasImpulseIndicator = (imp > 0 && isLate);
       const isSelected = selected.d === d && selected.h === h;
+      const borderStyle = isLate ? `border: 1.5px solid ${tokens.hmImpulseBorder};` : '';
       const ariaLabel = `${dayLabel} ${String(h).padStart(2, '0')}:00 — ฿${amt.toLocaleString()}, ${count} ${t('txUnitSuffix')}, ${imp} impulse`;
 
       html += `
         <button type="button"
-                class="hm-cell relative h-7 w-full flex items-center justify-center"
+                class="hm-cell relative h-6 w-full cursor-pointer flex items-center justify-center"
                 data-day="${d}"
                 data-hour="${h}"
                 aria-pressed="${isSelected ? 'true' : 'false'}"
                 aria-label="${escapeHtml(ariaLabel)}"
-                style="background-color: ${bgColor};">
-          ${hasImpulseIndicator ? `<span class="w-2 h-2 rounded-full" style="background-color: var(--semantic-wants); box-shadow: 0 0 0 2px #ffffff;" aria-hidden="true"></span>` : ''}
+                style="background-color: ${bgColor}; ${borderStyle}">
+          ${(imp > 0 && isLate) ? `<span class="w-1.5 h-1.5 rounded-full" style="background-color: ${tokens.wants};" aria-hidden="true"></span>` : ''}
         </button>
       `;
     }
@@ -1089,51 +1064,35 @@ function renderHeatmap(data) {
     renderHeatmapInspector(data.days[dIdx], hIdx, data.matrix[dIdx][hIdx]);
   };
 
-  container.querySelectorAll('.hm-cell').forEach(btn => {
-    const dIdx = parseInt(btn.getAttribute('data-day'), 10);
-    const hIdx = parseInt(btn.getAttribute('data-hour'), 10);
-    btn.addEventListener('mouseenter', () => updateInspectorFromCell(dIdx, hIdx, false));
-    btn.addEventListener('focus', () => updateInspectorFromCell(dIdx, hIdx, false));
+  container.querySelectorAll('.hm-cell').forEach((btn) => {
+    const dIdx = parseInt(btn.dataset.day, 10);
+    const hIdx = parseInt(btn.dataset.hour, 10);
     btn.addEventListener('click', () => updateInspectorFromCell(dIdx, hIdx, true));
+    btn.addEventListener('mouseenter', () => renderHeatmapInspector(data.days[dIdx], hIdx, data.matrix[dIdx][hIdx]));
+    btn.addEventListener('focus', () => updateInspectorFromCell(dIdx, hIdx, false));
   });
 
   renderHeatmapInspector(days[selected.d], selected.h, matrix[selected.d][selected.h]);
 }
 
 function renderHeatmapInspector(rawDayStr, hour, cell) {
-  const inspector = document.getElementById('heatmap-inspector');
-  if (!inspector || !cell) return;
+  const slotEl = document.getElementById('ins-slot');
+  const statusEl = document.getElementById('ins-status');
+  const amountEl = document.getElementById('ins-amount');
+  const countEl = document.getElementById('ins-count');
+  const impulseEl = document.getElementById('ins-impulse');
+  if (!slotEl || !cell) return;
 
-  const dayLabel = formatDayName(rawDayStr);
-  const hourStr = `${String(hour).padStart(2, '0')}:00–${String(hour).padStart(2, '0')}:59`;
-  const isLate = cell.is_late_night;
+  const dayStr = formatDayName(rawDayStr);
+  const hourStr = `${String(hour).padStart(2, '0')}:00`;
+  slotEl.textContent = `${dayStr} · ${hourStr}`;
+  amountEl.textContent = `฿${cell.total_amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  countEl.textContent = `${cell.transaction_count.toLocaleString()}`;
+  impulseEl.textContent = `${cell.impulse_count.toLocaleString()}`;
+  impulseEl.style.color = cell.impulse_count > 0 ? 'var(--semantic-wants-text)' : 'var(--text-primary)';
 
-  inspector.innerHTML = `
-    <div class="flex flex-wrap items-center gap-2.5">
-      <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">${t('inspectorSlotLabel')}:</span>
-      <span class="font-bold font-mono-num" style="color: var(--text-primary);">${escapeHtml(dayLabel)} · ${hourStr}</span>
-      <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold"
-            style="${isLate
-              ? 'background-color: var(--semantic-wants-soft); color: var(--semantic-wants-text); border: 1px solid var(--semantic-wants-border);'
-              : 'background-color: var(--bg-surface); color: var(--text-secondary); border: 1px solid var(--border-default);'}">
-        ${isLate ? t('inspectorLateNight') : t('inspectorNormalWindow')}
-      </span>
-    </div>
-    <div class="flex flex-wrap items-center gap-4 tabular-nums">
-      <span>
-        <span style="color: var(--text-secondary);">${t('inspectorSpend')}:</span>
-        <strong class="font-mono-num ml-1" style="color: var(--text-primary);">฿${cell.total_amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
-      </span>
-      <span>
-        <span style="color: var(--text-secondary);">${t('inspectorTx')}:</span>
-        <strong class="font-mono-num ml-1" style="color: var(--text-primary);">${cell.transaction_count.toLocaleString()}</strong>
-      </span>
-      <span>
-        <span style="color: var(--text-secondary);">${t('inspectorImpulse')}:</span>
-        <strong class="font-mono-num ml-1" style="color: ${cell.impulse_count > 0 ? 'var(--semantic-wants-text)' : 'var(--text-primary)'};">${cell.impulse_count.toLocaleString()}</strong>
-      </span>
-    </div>
-  `;
+  statusEl.textContent = cell.is_late_night ? t('inspectorLateNight') : t('inspectorNormalWindow');
+  statusEl.style.color = cell.is_late_night ? 'var(--semantic-wants-text)' : 'var(--text-secondary)';
 }
 
 async function loadTransactions() {
@@ -1157,6 +1116,7 @@ async function loadTransactions() {
   appState.totalCount = data.total_count;
   appState.filteredCount = data.filtered_count;
 
+  updateSidebarStatusText();
   renderTransactionsTable(data);
 }
 
@@ -1167,54 +1127,41 @@ function renderTransactionsTable(data) {
   if (!data.items || data.items.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="7" class="px-4 py-10 text-center">
-          <p class="text-sm font-semibold" style="color: var(--text-primary);">${t('txEmptyTitle')}</p>
-          <p class="text-xs mt-1" style="color: var(--text-secondary);">${t('txEmptyDesc')}</p>
+        <td colspan="7" class="py-10 text-center">
+          <p class="text-sm font-medium">${escapeHtml(t('txEmptyTitle'))}</p>
+          <p class="text-xs mt-1" style="color: var(--text-muted);">${escapeHtml(t('txEmptyDesc'))}</p>
         </td>
       </tr>
     `;
   } else {
     tbody.innerHTML = data.items.map(tx => {
-      const categoryBadge = getCategoryBadge(tx.category);
       const isNudge = tx.is_nudge_alert;
       const scoreColor = tx.impulse_score >= appState.nudgeThreshold
         ? 'var(--semantic-wants-text)'
-        : (tx.impulse_score >= 40 ? 'var(--semantic-warning-text)' : 'var(--text-secondary)');
+        : 'var(--text-primary)';
+      const tagColor = tx.is_wants ? 'var(--semantic-wants-text)' : 'var(--semantic-needs-text)';
 
       return `
-        <tr style="border-bottom: 1px solid var(--border-default); ${isNudge ? 'background-color: var(--semantic-wants-soft);' : ''}">
-          <td class="px-4 py-3 font-mono-num whitespace-nowrap">
-            <div class="font-medium" style="color: var(--text-primary);">${escapeHtml(tx.date)}</div>
-            <div class="text-[11px]" style="color: var(--text-muted);">${escapeHtml(tx.time)}</div>
+        <tr class="ss-row-hover transition-colors ss-hairline"
+            style="${isNudge ? 'background-color: var(--semantic-wants-soft);' : ''}">
+          <td class="py-2.5 pr-3 tabular-nums whitespace-nowrap" style="color: var(--text-secondary);">
+            ${escapeHtml(tx.date)} <span style="color: var(--text-muted);">${escapeHtml(tx.time)}</span>
           </td>
-          <td class="px-4 py-3">
-            <div class="font-semibold" style="color: var(--text-primary);">${escapeHtml(tx.merchant)}</div>
-            ${tx.memo ? `<div class="text-[11px] truncate max-w-xs" style="color: var(--text-secondary);">${escapeHtml(tx.memo)}</div>` : ''}
+          <td class="py-2.5 px-3">
+            <div class="font-medium">${escapeHtml(tx.merchant)}</div>
+            ${tx.memo ? `<div class="truncate max-w-[260px]" style="color: var(--text-muted);">${escapeHtml(tx.memo)}</div>` : ''}
           </td>
-          <td class="px-4 py-3 text-right font-mono-num font-semibold whitespace-nowrap" style="color: var(--text-primary);">
+          <td class="py-2.5 px-3 whitespace-nowrap capitalize" style="color: var(--text-secondary);">${escapeHtml(getCategoryLabel(tx.category))}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap font-medium" style="color: ${tagColor};">${tx.is_wants ? t('labelWantsShort') : t('labelNeedsShort')}</td>
+          <td class="py-2.5 px-3 text-right tabular-nums font-medium whitespace-nowrap">
             ฿${tx.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </td>
-          <td class="px-4 py-3 whitespace-nowrap">${categoryBadge}</td>
-          <td class="px-4 py-3 text-center whitespace-nowrap">
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
-                  style="${tx.is_wants
-                    ? 'background-color: var(--semantic-wants-soft); color: var(--semantic-wants-text); border: 1px solid var(--semantic-wants-border);'
-                    : 'background-color: var(--semantic-needs-soft); color: var(--semantic-needs-text); border: 1px solid var(--semantic-needs-border);'}">
-              ${tx.is_wants ? t('labelWantsShort') : t('labelNeedsShort')}
-            </span>
+          <td class="py-2.5 px-3 text-right tabular-nums font-semibold whitespace-nowrap" style="color: ${scoreColor};">
+            ${tx.impulse_score}
           </td>
-          <td class="px-4 py-3 text-center whitespace-nowrap">
-            <span class="font-mono-num font-bold" style="color: ${scoreColor};">${tx.impulse_score}</span>
-          </td>
-          <td class="px-4 py-3 text-center whitespace-nowrap">
+          <td class="py-2.5 pl-3 text-right whitespace-nowrap text-xs font-medium">
             ${isNudge
-              ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold inline-flex items-center gap-1"
-                       style="background-color: var(--bg-surface); color: var(--semantic-wants-text); border: 1px solid var(--semantic-wants-border);">
-                   <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
-                   </svg>
-                   <span>${t('nudgeBadgeText')}</span>
-                 </span>`
+              ? `<span style="color: var(--semantic-wants-text);">${escapeHtml(t('nudgeBadgeText'))}</span>`
               : `<span style="color: var(--text-muted);">—</span>`}
           </td>
         </tr>
@@ -1239,8 +1186,8 @@ function renderTransactionsTable(data) {
 }
 
 function syncResetButton() {
-  const hasFilters = appState.selectedCategory !== 'all' || appState.searchQuery.trim() !== '' || appState.isNudgeOnly;
-  document.getElementById('btn-reset-filters')?.classList.toggle('hidden', !hasFilters);
+  const hasFilter = appState.selectedCategory !== 'all' || appState.searchQuery.trim() !== '' || appState.isNudgeOnly;
+  document.getElementById('btn-reset-filters')?.classList.toggle('hidden', !hasFilter);
 }
 
 function resetTransactionFilters() {
@@ -1249,32 +1196,29 @@ function resetTransactionFilters() {
   appState.isNudgeOnly = false;
   appState.currentPage = 0;
 
-  const searchEl = document.getElementById('table-search');
-  const selectEl = document.getElementById('table-category-filter');
-  const nudgeEl = document.getElementById('toggle-nudge-only');
-  if (searchEl) searchEl.value = '';
-  if (selectEl) selectEl.value = 'all';
-  if (nudgeEl) nudgeEl.checked = false;
+  const searchInput = document.getElementById('filter-search');
+  if (searchInput) searchInput.value = '';
   document.getElementById('btn-clear-search')?.classList.add('hidden');
 
-  if (appState.summaryData) {
-    renderCategoryQuickPills(appState.summaryData.category_breakdown);
-  }
+  const selectEl = document.getElementById('filter-category');
+  if (selectEl) selectEl.value = 'all';
+
+  const chk = document.getElementById('filter-nudge-only');
+  if (chk) chk.checked = false;
+
   syncResetButton();
   loadTransactions();
 }
 
 function showPredictError(message) {
-  const banner = document.getElementById('predict-error-banner');
-  const textEl = document.getElementById('predict-error-text');
-  if (!banner || !textEl) return;
-  textEl.textContent = message;
-  banner.classList.remove('hidden');
-  banner.focus();
+  const alertEl = document.getElementById('sim-error-alert');
+  const msgEl = document.getElementById('sim-error-message');
+  if (msgEl) msgEl.textContent = message;
+  if (alertEl) alertEl.classList.remove('hidden');
 }
 
 function hidePredictError() {
-  document.getElementById('predict-error-banner')?.classList.add('hidden');
+  document.getElementById('sim-error-alert')?.classList.add('hidden');
 }
 
 async function handleLivePrediction(e) {
@@ -1304,7 +1248,7 @@ async function handleLivePrediction(e) {
   const originalHtml = btnSubmit.innerHTML;
   btnSubmit.disabled = true;
   btnSubmit.innerHTML = `
-    <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+    <svg class="animate-spin h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" aria-hidden="true">
       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
       <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
     </svg>
@@ -1364,7 +1308,7 @@ function formatNeedsWantsReason(res) {
 }
 
 function formatRiskLabel(res) {
-  if (res.impulse_score_v1 >= 70 || res.impulse_probability_v2 >= 0.70) return t('riskHigh');
+  if (res.impulse_score_v1 >= appState.nudgeThreshold || res.impulse_probability_v2 >= 0.70) return t('riskHigh');
   if (res.impulse_score_v1 >= 40 || res.impulse_probability_v2 >= 0.40) return t('riskModerate');
   return t('riskLow');
 }
@@ -1373,48 +1317,67 @@ function renderPredictionResult(res) {
   document.getElementById('pred-empty-state')?.classList.add('hidden');
   document.getElementById('pred-result-box')?.classList.remove('hidden');
 
-  document.getElementById('pred-category-name').textContent = getCategoryLabel(res.predicted_category);
-  document.getElementById('pred-category-conf').textContent = `${t('confPrefix')} ${(res.category_confidence * 100).toFixed(1)}%`;
+  document.getElementById('res-category').textContent = getCategoryLabel(res.predicted_category);
+  document.getElementById('res-cat-conf').textContent = `${t('confPrefix')} ${(res.category_confidence * 100).toFixed(1)}%`;
 
-  const nwTag = document.getElementById('pred-needs-wants-tag');
+  const nwTag = document.getElementById('res-nw-tag');
+  const nwReason = document.getElementById('res-nw-reason');
   nwTag.textContent = res.is_wants ? t('wantsLabelFull') : t('needsLabelFull');
-  nwTag.style.color = res.is_wants ? 'var(--semantic-wants)' : 'var(--semantic-needs)';
-
-  const nwReason = document.getElementById('pred-needs-wants-reason');
+  nwTag.style.color = res.is_wants ? 'var(--semantic-wants-text)' : 'var(--semantic-needs-text)';
   nwReason.textContent = formatNeedsWantsReason(res);
 
-  document.getElementById('pred-v1-score').textContent = res.impulse_score_v1;
-  document.getElementById('pred-score-bar').style.width = `${Math.min(100, Math.max(0, res.impulse_score_v1))}%`;
+  const score = res.impulse_score_v1;
+  const probPct = (res.impulse_probability_v2 * 100).toFixed(1);
+  const v2El = document.getElementById('res-v2-prob');
 
-  const suffix = t('ptsSuffix');
-  document.getElementById('chip-late').textContent = `${res.score_breakdown.late_night_score} ${suffix}`;
-  document.getElementById('chip-payday').textContent = `${res.score_breakdown.payday_score} ${suffix}`;
-  document.getElementById('chip-wants').textContent = `${res.score_breakdown.wants_score} ${suffix}`;
-  document.getElementById('chip-anomaly').textContent = `${res.score_breakdown.anomaly_score} ${suffix}`;
+  document.getElementById('res-v1-score').textContent = score;
+  v2El.textContent = `${probPct}%`;
+  v2El.style.color = (res.is_nudge_alert || res.impulse_probability_v2 >= 0.5)
+    ? 'var(--semantic-wants-text)'
+    : 'var(--semantic-needs-text)';
 
-  document.getElementById('pred-v2-prob').textContent = `${(res.impulse_probability_v2 * 100).toFixed(1)}%`;
+  document.getElementById('res-v1-bar').style.width = `${Math.max(2, Math.min(score, 100))}%`;
 
-  const riskBadge = document.getElementById('pred-risk-badge');
-  riskBadge.textContent = formatRiskLabel(res);
-  if (res.is_nudge_alert || res.impulse_score_v1 >= 70 || res.impulse_probability_v2 >= 0.70) {
-    riskBadge.style.backgroundColor = 'var(--semantic-wants-soft)';
-    riskBadge.style.color = 'var(--semantic-wants-text)';
-    riskBadge.style.border = '1px solid var(--semantic-wants-border)';
-  } else if (res.impulse_score_v1 >= 40 || res.impulse_probability_v2 >= 0.40) {
-    riskBadge.style.backgroundColor = 'var(--semantic-warning-soft)';
-    riskBadge.style.color = 'var(--semantic-warning-text)';
-    riskBadge.style.border = '1px solid var(--semantic-warning-border)';
-  } else {
-    riskBadge.style.backgroundColor = 'var(--semantic-needs-soft)';
-    riskBadge.style.color = 'var(--semantic-needs-text)';
-    riskBadge.style.border = '1px solid var(--semantic-needs-border)';
+  const badge = document.getElementById('pred-risk-badge');
+  badge.textContent = formatRiskLabel(res);
+  badge.style.color = (res.is_nudge_alert || res.impulse_probability_v2 >= 0.70)
+    ? 'var(--semantic-wants-text)'
+    : 'var(--semantic-needs-text)';
+
+  const sb = res.score_breakdown || {};
+  document.getElementById('chip-late-night').textContent = `+${sb.late_night_score || 0} ${t('ptsSuffix')}`;
+  document.getElementById('chip-payday').textContent = `+${sb.payday_score || 0} ${t('ptsSuffix')}`;
+  document.getElementById('chip-wants').textContent = `+${sb.wants_score || 0} ${t('ptsSuffix')}`;
+  document.getElementById('chip-anomaly').textContent = `+${sb.anomaly_score || 0} ${t('ptsSuffix')}`;
+
+  const banner = document.getElementById('res-nudge-banner');
+  const titleEl = banner?.querySelector('div');
+  const descEl = document.getElementById('res-nudge-desc');
+  if (banner && titleEl && descEl) {
+    banner.classList.remove('hidden');
+    const fillDesc = (tpl) => tpl
+      .replace('{score}', score)
+      .replace('{thresh}', appState.nudgeThreshold)
+      .replace('{prob}', probPct);
+
+    if (res.is_nudge_alert) {
+      banner.style.borderColor = 'var(--semantic-wants)';
+      banner.style.backgroundColor = 'var(--semantic-wants-soft)';
+      titleEl.style.color = 'var(--semantic-wants-text)';
+      titleEl.textContent = t('nudgeTriggeredTitle');
+      descEl.textContent = fillDesc(t('nudgeTriggeredDesc'));
+    } else {
+      banner.style.borderColor = 'var(--semantic-needs)';
+      banner.style.backgroundColor = 'var(--semantic-needs-soft)';
+      titleEl.style.color = 'var(--semantic-needs-text)';
+      titleEl.textContent = t('nudgeClearedTitle');
+      descEl.textContent = fillDesc(t('nudgeClearedDesc'));
+    }
   }
-
-  document.getElementById('pred-nudge-box')?.classList.toggle('hidden', !res.is_nudge_alert);
 }
 
-function renderMetricsModalBody(data) {
-  const container = document.getElementById('modal-metrics-body');
+function renderBenchmarksBody(data) {
+  const container = document.getElementById('benchmarks-body');
   if (!container || !data) return;
 
   const p1 = data.phase1_categorization || {};
@@ -1432,105 +1395,121 @@ function renderMetricsModalBody(data) {
   const dec = (val) => (typeof val === 'number' ? val.toFixed(4) : '—');
 
   container.innerHTML = `
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 tabular-nums">
-      <div class="surface-subtle rounded-xl p-3.5">
-        <span class="block text-[11px] font-semibold uppercase" style="color: var(--text-muted);">Category Classifier</span>
-        <strong class="text-sm mt-1 block" style="color: var(--text-primary);">${escapeHtml(loaded.category_model || 'Logistic Regression')}</strong>
+    <!-- Active Pipeline Hairline Strip -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 border-y ss-hairline divide-y sm:divide-y-0 sm:divide-x divide-[var(--hairline)]">
+      <div class="py-3.5 sm:pr-5 ss-hairline">
+        <div class="text-xs" style="color: var(--text-muted);">${escapeHtml(t('bmActiveCat'))}</div>
+        <div class="mt-1 text-sm font-semibold">${escapeHtml(loaded.category_model || 'Logistic Regression')} (TF-IDF)</div>
       </div>
-      <div class="surface-subtle rounded-xl p-3.5">
-        <span class="block text-[11px] font-semibold uppercase" style="color: var(--text-muted);">Impulse v2 Model</span>
-        <strong class="text-sm mt-1 block" style="color: var(--text-primary);">${escapeHtml(loaded.impulse_v2_model || 'Logistic Regression')}</strong>
+      <div class="py-3.5 sm:px-5 ss-hairline">
+        <div class="text-xs" style="color: var(--text-muted);">${escapeHtml(t('bmActiveImp'))}</div>
+        <div class="mt-1 text-sm font-semibold">${escapeHtml(loaded.impulse_v2_model || 'Logistic Regression')} (8 features)</div>
       </div>
-      <div class="surface-subtle rounded-xl p-3.5">
-        <span class="block text-[11px] font-semibold uppercase" style="color: var(--text-muted);">Nudge Threshold</span>
-        <strong class="text-sm font-mono-num mt-1 block" style="color: var(--semantic-warning-text);">Score ≥ ${data.nudge_threshold ?? 70}</strong>
+      <div class="py-3.5 sm:pl-5 ss-hairline">
+        <div class="text-xs" style="color: var(--text-muted);">${escapeHtml(t('bmThresh'))}</div>
+        <div class="mt-1 text-sm font-semibold tabular-nums">Score ≥ ${data.nudge_threshold ?? 70} pts</div>
       </div>
     </div>
 
-    <div class="space-y-2">
-      <h3 class="text-sm font-bold" style="color: var(--text-primary);">Phase 1 — Thai/EN Expense Categorization (662 Test Tx · 20% Unseen Merchants)</h3>
-      <div class="overflow-x-auto rounded-xl" style="border: 1px solid var(--border-default);">
-        <table class="w-full text-left text-xs tabular-nums">
-          <thead class="surface-subtle" style="color: var(--text-secondary); border-bottom: 1px solid var(--border-default);">
-            <tr>
-              <th class="px-3 py-2.5">Model</th>
-              <th class="px-3 py-2.5 text-right">Accuracy</th>
-              <th class="px-3 py-2.5 text-right">Macro-F1</th>
-              <th class="px-3 py-2.5 text-right">Weighted-F1</th>
+    <!-- Phase 1 Table -->
+    <div class="space-y-3">
+      <h2 class="text-sm font-semibold">${escapeHtml(t('bmP1Heading'))}</h2>
+      <div class="overflow-x-auto border-y ss-hairline">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="border-b ss-hairline" style="color: var(--text-muted);">
+              <th class="py-2.5 pr-4 font-medium">Model</th>
+              <th class="py-2.5 px-4 font-medium text-right">Accuracy</th>
+              <th class="py-2.5 px-4 font-medium text-right">Macro-F1</th>
+              <th class="py-2.5 pl-4 font-medium text-right">Weighted-F1</th>
             </tr>
           </thead>
-          <tbody>
-            <tr style="border-bottom: 1px solid var(--border-default);">
-              <td class="px-3 py-2 font-medium">Keyword Baseline</td>
-              <td class="px-3 py-2 text-right font-mono-num">${pct(p1Models.baseline?.accuracy)}</td>
-              <td class="px-3 py-2 text-right font-mono-num">${dec(p1Models.baseline?.macro_f1)}</td>
-              <td class="px-3 py-2 text-right font-mono-num">${pct(p1Models.baseline?.weighted_f1)}</td>
+          <tbody class="divide-y divide-[var(--hairline)] tabular-nums">
+            <tr class="ss-hairline">
+              <td class="py-2.5 pr-4">Keyword Rule Baseline</td>
+              <td class="py-2.5 px-4 text-right">${pct(p1Models.baseline?.accuracy)}</td>
+              <td class="py-2.5 px-4 text-right">${dec(p1Models.baseline?.macro_f1)}</td>
+              <td class="py-2.5 pl-4 text-right">${pct(p1Models.baseline?.weighted_f1)}</td>
             </tr>
-            <tr style="border-bottom: 1px solid var(--border-default); background-color: var(--brand-soft);">
-              <td class="px-3 py-2 font-bold" style="color: var(--brand-soft-text);">Logistic Regression (Selected)</td>
-              <td class="px-3 py-2 text-right font-mono-num font-bold">${pct(p1Models.logistic_regression?.accuracy)}</td>
-              <td class="px-3 py-2 text-right font-mono-num font-bold">${dec(p1Models.logistic_regression?.macro_f1)}</td>
-              <td class="px-3 py-2 text-right font-mono-num font-bold">${pct(p1Models.logistic_regression?.weighted_f1)}</td>
+            <tr class="ss-hairline" style="background-color: var(--bg-subtle);">
+              <td class="py-2.5 pr-4 font-semibold">Logistic Regression (Active)</td>
+              <td class="py-2.5 px-4 text-right font-semibold">${pct(p1Models.logistic_regression?.accuracy)}</td>
+              <td class="py-2.5 px-4 text-right font-semibold">${dec(p1Models.logistic_regression?.macro_f1)}</td>
+              <td class="py-2.5 pl-4 text-right font-semibold">${pct(p1Models.logistic_regression?.weighted_f1)}</td>
             </tr>
-            <tr>
-              <td class="px-3 py-2 font-medium">LightGBM</td>
-              <td class="px-3 py-2 text-right font-mono-num">${pct(p1Models.lightgbm?.accuracy)}</td>
-              <td class="px-3 py-2 text-right font-mono-num">${dec(p1Models.lightgbm?.macro_f1)}</td>
-              <td class="px-3 py-2 text-right font-mono-num">${pct(p1Models.lightgbm?.weighted_f1)}</td>
+            <tr class="ss-hairline">
+              <td class="py-2.5 pr-4">LightGBM</td>
+              <td class="py-2.5 px-4 text-right">${pct(p1Models.lightgbm?.accuracy)}</td>
+              <td class="py-2.5 px-4 text-right">${dec(p1Models.lightgbm?.macro_f1)}</td>
+              <td class="py-2.5 pl-4 text-right">${pct(p1Models.lightgbm?.weighted_f1)}</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs tabular-nums pt-1">
-        <div class="surface-subtle rounded-lg px-3 py-2 flex justify-between">
-          <span style="color: var(--text-secondary);">Seen Merchant Acc:</span>
-          <strong class="font-mono-num">${pct(overlap.seen_merchant_accuracy)}</strong>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 border-b ss-hairline divide-y sm:divide-y-0 sm:divide-x divide-[var(--hairline)] text-xs">
+        <div class="py-2.5 sm:pr-4 flex items-center justify-between ss-hairline">
+          <span style="color: var(--text-secondary);">${escapeHtml(t('bmP1Seen'))}</span>
+          <strong class="tabular-nums">${pct(overlap.seen_merchant_accuracy)}</strong>
         </div>
-        <div class="surface-subtle rounded-lg px-3 py-2 flex justify-between">
-          <span style="color: var(--text-secondary);">Unseen Merchant Acc:</span>
-          <strong class="font-mono-num" style="color: var(--semantic-needs-text);">${pct(overlap.unseen_merchant_accuracy)}</strong>
+        <div class="py-2.5 sm:px-4 flex items-center justify-between ss-hairline">
+          <span style="color: var(--text-secondary);">${escapeHtml(t('bmP1Unseen'))}</span>
+          <strong class="tabular-nums" style="color: var(--semantic-needs-text);">${pct(overlap.unseen_merchant_accuracy)}</strong>
         </div>
-        <div class="surface-subtle rounded-lg px-3 py-2 flex justify-between">
-          <span style="color: var(--text-secondary);">Generalization Gap:</span>
-          <strong class="font-mono-num">${pct(overlap.generalization_gap)}</strong>
+        <div class="py-2.5 sm:pl-4 flex items-center justify-between ss-hairline">
+          <span style="color: var(--text-secondary);">${escapeHtml(t('bmP1Gap'))}</span>
+          <strong class="tabular-nums">${pct(overlap.generalization_gap)}</strong>
         </div>
       </div>
     </div>
 
-    <div class="space-y-2">
-      <h3 class="text-sm font-bold" style="color: var(--text-primary);">Phase 2 — Needs/Wants (${pct(p2nw.value)} Acc) &amp; Dual Impulse Risk Scoring</h3>
-      <div class="overflow-x-auto rounded-xl" style="border: 1px solid var(--border-default);">
-        <table class="w-full text-left text-xs tabular-nums">
-          <thead class="surface-subtle" style="color: var(--text-secondary); border-bottom: 1px solid var(--border-default);">
-            <tr>
-              <th class="px-3 py-2.5">Engine</th>
-              <th class="px-3 py-2.5 text-right">Precision</th>
-              <th class="px-3 py-2.5 text-right">Recall</th>
-              <th class="px-3 py-2.5 text-right">F1-Score</th>
-              <th class="px-3 py-2.5 text-right">ROC-AUC</th>
+    <!-- Phase 2 Table -->
+    <div class="space-y-3">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="text-sm font-semibold">${escapeHtml(t('bmP2Heading'))}</h2>
+        <span class="text-xs tabular-nums" style="color: var(--text-muted);">
+          5-Fold CV F1: ${dec(v2cv.mean_f1)} ± ${dec(v2cv.std_f1)} · Mean ROC-AUC: ${dec(v2cv.mean_roc_auc)}
+        </span>
+      </div>
+      <div class="overflow-x-auto border-y ss-hairline">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="border-b ss-hairline" style="color: var(--text-muted);">
+              <th class="py-2.5 pr-4 font-medium">Component / Model</th>
+              <th class="py-2.5 px-3 font-medium text-right">Precision</th>
+              <th class="py-2.5 px-3 font-medium text-right">Recall</th>
+              <th class="py-2.5 px-3 font-medium text-right">F1-Score</th>
+              <th class="py-2.5 pl-3 font-medium text-right">ROC-AUC</th>
             </tr>
           </thead>
-          <tbody>
-            <tr style="border-bottom: 1px solid var(--border-default);">
-              <td class="px-3 py-2 font-medium">v1 Rule-Based (Baseline)</td>
-              <td class="px-3 py-2 text-right font-mono-num">${pct(v1.precision)}</td>
-              <td class="px-3 py-2 text-right font-mono-num">${pct(v1.recall)}</td>
-              <td class="px-3 py-2 text-right font-mono-num">${dec(v1.f1_score)}</td>
-              <td class="px-3 py-2 text-right font-mono-num">${dec(v1.roc_auc)}</td>
+          <tbody class="divide-y divide-[var(--hairline)] tabular-nums">
+            <tr class="ss-hairline">
+              <td class="py-2.5 pr-4">Needs vs Wants Classifier (Acc ${pct(p2nw.value)})</td>
+              <td class="py-2.5 px-3 text-right">${dec(p2nw.precision)}</td>
+              <td class="py-2.5 px-3 text-right">${dec(p2nw.recall)}</td>
+              <td class="py-2.5 px-3 text-right">${dec(p2nw.f1_score)}</td>
+              <td class="py-2.5 pl-3 text-right">—</td>
             </tr>
-            <tr style="border-bottom: 1px solid var(--border-default); background-color: var(--brand-soft);">
-              <td class="px-3 py-2 font-bold" style="color: var(--brand-soft-text);">v2 ML Logistic Regression (5-Fold CV F1: ${dec(v2cv.mean_f1)})</td>
-              <td class="px-3 py-2 text-right font-mono-num font-bold">${pct(v2.precision)}</td>
-              <td class="px-3 py-2 text-right font-mono-num font-bold">${pct(v2.recall)}</td>
-              <td class="px-3 py-2 text-right font-mono-num font-bold">${dec(v2.f1_score)}</td>
-              <td class="px-3 py-2 text-right font-mono-num font-bold">${dec(v2.roc_auc)}</td>
+            <tr class="ss-hairline">
+              <td class="py-2.5 pr-4">Impulse v1 Rule-Based Heuristic</td>
+              <td class="py-2.5 px-3 text-right">${dec(v1.precision)}</td>
+              <td class="py-2.5 px-3 text-right">${dec(v1.recall)}</td>
+              <td class="py-2.5 px-3 text-right">${dec(v1.f1_score)}</td>
+              <td class="py-2.5 pl-3 text-right">${dec(v1.roc_auc)}</td>
             </tr>
-            <tr>
-              <td class="px-3 py-2 font-medium">v2 ML LightGBM</td>
-              <td class="px-3 py-2 text-right font-mono-num">${pct(v2lgbm.precision)}</td>
-              <td class="px-3 py-2 text-right font-mono-num">${pct(v2lgbm.recall)}</td>
-              <td class="px-3 py-2 text-right font-mono-num">${dec(v2lgbm.f1_score)}</td>
-              <td class="px-3 py-2 text-right font-mono-num">${dec(v2lgbm.roc_auc)}</td>
+            <tr class="ss-hairline" style="background-color: var(--bg-subtle);">
+              <td class="py-2.5 pr-4 font-semibold">Impulse v2 ML Logistic Regression (Active)</td>
+              <td class="py-2.5 px-3 text-right font-semibold">${dec(v2.precision)}</td>
+              <td class="py-2.5 px-3 text-right font-semibold">${dec(v2.recall)}</td>
+              <td class="py-2.5 px-3 text-right font-semibold">${dec(v2.f1_score)}</td>
+              <td class="py-2.5 pl-3 text-right font-semibold">${dec(v2.roc_auc)}</td>
+            </tr>
+            <tr class="ss-hairline">
+              <td class="py-2.5 pr-4">Impulse v2 ML LightGBM</td>
+              <td class="py-2.5 px-3 text-right">${dec(v2lgbm.precision)}</td>
+              <td class="py-2.5 px-3 text-right">${dec(v2lgbm.recall)}</td>
+              <td class="py-2.5 px-3 text-right">${dec(v2lgbm.f1_score)}</td>
+              <td class="py-2.5 pl-3 text-right">${dec(v2lgbm.roc_auc)}</td>
             </tr>
           </tbody>
         </table>
@@ -1538,32 +1517,12 @@ function renderMetricsModalBody(data) {
     </div>
 
     ${p2imp.data_leakage_disclaimer ? `
-      <div class="p-3.5 rounded-xl text-xs leading-relaxed"
-           style="background-color: var(--semantic-warning-soft); border: 1px solid var(--semantic-warning-border); color: var(--semantic-warning-text);">
-        <strong class="block font-semibold mb-0.5">Methodological Transparency</strong>
-        <span>${escapeHtml(p2imp.data_leakage_disclaimer)}</span>
+      <div class="border-l-2 pl-4 py-1 text-xs space-y-1 ss-hairline-strong">
+        <div class="font-semibold">${escapeHtml(t('bmTransparencyTitle'))}</div>
+        <p style="color: var(--text-secondary);">${escapeHtml(p2imp.data_leakage_disclaimer)}</p>
       </div>
     ` : ''}
   `;
-}
-
-function getCategoryBadge(cat) {
-  const label = escapeHtml(getCategoryLabel(cat.toLowerCase()));
-  const base = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold inline-block whitespace-nowrap';
-  switch (cat.toLowerCase()) {
-    case 'food':
-      return `<span class="${base}" style="background-color: var(--semantic-needs-soft); color: var(--semantic-needs-text); border: 1px solid var(--semantic-needs-border);">${label}</span>`;
-    case 'shopping':
-      return `<span class="${base}" style="background-color: var(--semantic-wants-soft); color: var(--semantic-wants-text); border: 1px solid var(--semantic-wants-border);">${label}</span>`;
-    case 'transport':
-      return `<span class="${base}" style="background-color: var(--brand-soft); color: var(--brand-soft-text); border: 1px solid var(--brand-border);">${label}</span>`;
-    case 'bills':
-      return `<span class="${base}" style="background-color: var(--semantic-warning-soft); color: var(--semantic-warning-text); border: 1px solid var(--semantic-warning-border);">${label}</span>`;
-    case 'entertainment':
-      return `<span class="${base} bg-purple-500/10 text-purple-600 dark:text-purple-300 border border-purple-500/25">${label}</span>`;
-    default:
-      return `<span class="${base} surface-subtle" style="color: var(--text-secondary);">${label}</span>`;
-  }
 }
 
 function escapeHtml(str) {
