@@ -1,0 +1,305 @@
+/* ==========================================================================
+   SmartSpend AI — Swiss Minimalist Design System Tokens & Utilities
+   Derived from ui-ux-pro-max (Minimalism & Swiss Style, WCAG AA Contrast)
+   ========================================================================== */
+
+:root {
+  --bg-canvas: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F5F9;
+  --bg-elevated: #FFFFFF;
+  --bg-topbar: rgba(255, 255, 255, 0.92);
+
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+
+  --border-default: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  --brand-primary: #1E40AF;
+  --brand-primary-hover: #1D4ED8;
+  --brand-on-primary: #FFFFFF;
+  --brand-soft: #EFF6FF;
+  --brand-soft-text: #1E40AF;
+  --brand-border: #BFDBFE;
+
+  --semantic-needs: #059669;
+  --semantic-needs-soft: #ECFDF5;
+  --semantic-needs-border: #A7F3D0;
+  --semantic-needs-text: #047857;
+
+  --semantic-wants: #DC2626;
+  --semantic-wants-soft: #FEF2F2;
+  --semantic-wants-border: #FECACA;
+  --semantic-wants-text: #B91C1C;
+
+  --semantic-warning: #D97706;
+  --semantic-warning-soft: #FFFBEB;
+  --semantic-warning-border: #FDE68A;
+  --semantic-warning-text: #B45309;
+
+  --ring-focus: #2563EB;
+
+  /* 5-Level Accessible Heatmap Scale (Light) */
+  --hm-0: #E2E8F0;
+  --hm-1: #BBF7D0;
+  --hm-2: #4ADE80;
+  --hm-3: #16A34A;
+  --hm-4: #166534;
+  --hm-cell-border: rgba(15, 23, 42, 0.08);
+  --hm-late-bg: #FEF2F2;
+  --hm-late-text: #B91C1C;
+
+  /* Chart Tokens */
+  --chart-total: #1E40AF;
+  --chart-total-fill: rgba(30, 64, 175, 0.10);
+  --chart-impulse: #DC2626;
+  --chart-impulse-fill: rgba(220, 38, 38, 0.08);
+  --chart-grid: #E2E8F0;
+  --chart-tick: #475569;
+  --chart-border: #FFFFFF;
+  --tooltip-bg: #0F172A;
+  --tooltip-text: #F8FAFC;
+
+  --shadow-card: 0 1px 2px 0 rgba(15, 23, 42, 0.04), 0 1px 3px 0 rgba(15, 23, 42, 0.03);
+  --shadow-card-hover: 0 10px 24px -6px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+  --shadow-modal: 0 24px 48px -12px rgba(15, 23, 42, 0.25);
+
+  --skeleton-base: #E2E8F0;
+  --skeleton-shine: #F8FAFC;
+}
+
+.dark {
+  --bg-canvas: #0B1120;
+  --bg-surface: #131C2E;
+  --bg-subtle: #1E293B;
+  --bg-elevated: #1A2438;
+  --bg-topbar: rgba(11, 17, 32, 0.90);
+
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+
+  --border-default: #293548;
+  --border-strong: #3B4C66;
+
+  --brand-primary: #3B82F6;
+  --brand-primary-hover: #60A5FA;
+  --brand-on-primary: #FFFFFF;
+  --brand-soft: rgba(59, 130, 246, 0.16);
+  --brand-soft-text: #93C5FD;
+  --brand-border: rgba(96, 165, 250, 0.35);
+
+  --semantic-needs: #34D399;
+  --semantic-needs-soft: rgba(16, 185, 129, 0.15);
+  --semantic-needs-border: rgba(52, 211, 153, 0.32);
+  --semantic-needs-text: #6EE7B7;
+
+  --semantic-wants: #FB7185;
+  --semantic-wants-soft: rgba(244, 63, 94, 0.16);
+  --semantic-wants-border: rgba(251, 113, 133, 0.35);
+  --semantic-wants-text: #FDA4AF;
+
+  --semantic-warning: #FBBF24;
+  --semantic-warning-soft: rgba(245, 158, 11, 0.16);
+  --semantic-warning-border: rgba(251, 191, 36, 0.32);
+  --semantic-warning-text: #FCD34D;
+
+  --ring-focus: #60A5FA;
+
+  /* 5-Level Accessible Heatmap Scale (Dark) */
+  --hm-0: #1E293B;
+  --hm-1: #14532D;
+  --hm-2: #15803D;
+  --hm-3: #22C55E;
+  --hm-4: #4ADE80;
+  --hm-cell-border: rgba(255, 255, 255, 0.08);
+  --hm-late-bg: rgba(244, 63, 94, 0.14);
+  --hm-late-text: #FDA4AF;
+
+  /* Chart Tokens */
+  --chart-total: #60A5FA;
+  --chart-total-fill: rgba(96, 165, 250, 0.14);
+  --chart-impulse: #FB7185;
+  --chart-impulse-fill: rgba(251, 113, 133, 0.12);
+  --chart-grid: #1E293B;
+  --chart-tick: #94A3B8;
+  --chart-border: #131C2E;
+  --tooltip-bg: #020617;
+  --tooltip-text: #F8FAFC;
+
+  --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.35);
+  --shadow-card-hover: 0 12px 28px -6px rgba(0, 0, 0, 0.50);
+  --shadow-modal: 0 24px 48px -12px rgba(0, 0, 0, 0.70);
+
+  --skeleton-base: #1E293B;
+  --skeleton-shine: #293548;
+}
+
+/* Base Typography & Canvas */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: 'IBM Plex Sans', 'IBM Plex Sans Thai', system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Anchor Scroll Clearance Under Sticky Topbar */
+section[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+/* Topbar Glass Surface */
+.app-topbar {
+  background-color: var(--bg-topbar);
+  border-bottom: 1px solid var(--border-default);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Swiss Surface Cards */
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-card);
+  transition: border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
+}
+
+.surface-card-interactive:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.surface-subtle {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+}
+
+/* Form Controls */
+.ui-input {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.ui-input::placeholder {
+  color: var(--text-muted);
+}
+
+.ui-input:focus {
+  background-color: var(--bg-surface);
+  border-color: var(--brand-primary);
+}
+
+/* Accessible Keyboard Focus Rings */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--ring-focus);
+  outline-offset: 2px;
+}
+
+/* Nav Pills */
+.nav-pill {
+  color: var(--text-secondary);
+  border-radius: 9999px;
+  transition: background-color 150ms ease, color 150ms ease;
+  cursor: pointer;
+}
+
+.nav-pill:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-subtle);
+}
+
+.nav-pill[aria-current="true"] {
+  background-color: var(--brand-soft);
+  color: var(--brand-soft-text);
+  font-weight: 600;
+}
+
+/* Heatmap Cells */
+.hm-cell {
+  border-radius: 0.25rem;
+  border: 1px solid var(--hm-cell-border);
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+}
+
+.hm-cell:hover,
+.hm-cell:focus-visible {
+  transform: scale(1.16);
+  z-index: 20;
+  border-color: var(--text-primary);
+}
+
+.hm-cell[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--ring-focus);
+  z-index: 25;
+}
+
+/* Skeleton Loader */
+.skeleton-line {
+  background: linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-shine) 50%, var(--skeleton-base) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+  border-radius: 0.375rem;
+}
+
+@keyframes skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Modal Backdrop & Panel */
+.modal-backdrop {
+  background-color: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+}
+
+.modal-panel {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-modal);
+}
+
+/* Subtle Custom Scrollbar */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: var(--bg-subtle); }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Reduced Motion Respect (ui-ux-pro-max Priority 7) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
