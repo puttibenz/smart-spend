@@ -1,0 +1,271 @@
+/* SmartSpend AI — Swiss Modernism 2.0 Flat Hairline Design System */
+
+:root {
+  --bg-canvas: #ffffff;
+  --bg-sidebar: #fafafa;
+  --bg-subtle: #f4f4f5;
+  --bg-hover: #f4f4f5;
+
+  --text-primary: #09090b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+
+  --hairline: #e4e4e7;
+  --hairline-strong: #d4d4d8;
+
+  --cta-bg: #09090b;
+  --cta-text: #ffffff;
+  --cta-hover: #27272a;
+
+  /* Data-only Semantic Tokens (Needs / Wants / Impulse Risk) */
+  --semantic-needs: #059669;
+  --semantic-needs-text: #047857;
+  --semantic-needs-soft: rgba(5, 150, 105, 0.08);
+
+  --semantic-wants: #dc2626;
+  --semantic-wants-text: #b91c1c;
+  --semantic-wants-soft: rgba(220, 38, 38, 0.08);
+
+  /* Chart.js Monochrome + Crimson Series */
+  --chart-total: #09090b;
+  --chart-total-fill: rgba(9, 9, 11, 0.05);
+  --chart-impulse: #dc2626;
+  --chart-impulse-fill: rgba(220, 38, 38, 0.06);
+  --chart-grid: #f4f4f5;
+  --chart-tick: #71717a;
+  --chart-border: #ffffff;
+  --tooltip-bg: #09090b;
+  --tooltip-text: #ffffff;
+
+  /* 7x24 Heatmap Matrix Tokens */
+  --hm-0: #f4f4f5;
+  --hm-1: #bbf7d0;
+  --hm-2: #4ade80;
+  --hm-3: #16a34a;
+  --hm-4: #14532d;
+  --hm-impulse-border: #dc2626;
+  --hm-late-bg: rgba(220, 38, 38, 0.08);
+  --hm-late-text: #b91c1c;
+}
+
+.dark {
+  --bg-canvas: #09090b;
+  --bg-sidebar: #111114;
+  --bg-subtle: #18181b;
+  --bg-hover: #18181b;
+
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+
+  --hairline: #27272a;
+  --hairline-strong: #3f3f46;
+
+  --cta-bg: #fafafa;
+  --cta-text: #09090b;
+  --cta-hover: #e4e4e7;
+
+  --semantic-needs: #34d399;
+  --semantic-needs-text: #34d399;
+  --semantic-needs-soft: rgba(52, 211, 153, 0.12);
+
+  --semantic-wants: #fb7185;
+  --semantic-wants-text: #fb7185;
+  --semantic-wants-soft: rgba(251, 113, 133, 0.12);
+
+  --chart-total: #fafafa;
+  --chart-total-fill: rgba(250, 250, 250, 0.06);
+  --chart-impulse: #fb7185;
+  --chart-impulse-fill: rgba(251, 113, 133, 0.08);
+  --chart-grid: #18181b;
+  --chart-tick: #a1a1aa;
+  --chart-border: #09090b;
+  --tooltip-bg: #fafafa;
+  --tooltip-text: #09090b;
+
+  --hm-0: #18181b;
+  --hm-1: #14532d;
+  --hm-2: #15803d;
+  --hm-3: #22c55e;
+  --hm-4: #4ade80;
+  --hm-impulse-border: #fb7185;
+  --hm-late-bg: rgba(251, 113, 133, 0.12);
+  --hm-late-text: #fb7185;
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: 'IBM Plex Sans', 'IBM Plex Sans Thai', system-ui, -apple-system, sans-serif;
+}
+
+.font-mono-num,
+.tabular-nums {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-sans {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hairline helpers */
+.ss-sidebar {
+  background-color: var(--bg-sidebar);
+  border-color: var(--hairline);
+}
+
+.ss-hairline {
+  border-color: var(--hairline);
+}
+
+.ss-hairline-strong {
+  border-color: var(--hairline-strong);
+}
+
+/* Desktop Sidebar Navigation Tabs */
+.ss-nav-btn {
+  color: var(--text-secondary);
+  font-weight: 500;
+  border-radius: 6px;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.ss-nav-btn:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-hover);
+}
+
+.ss-nav-btn[aria-selected="true"] {
+  color: var(--text-primary);
+  background-color: var(--bg-hover);
+  font-weight: 600;
+}
+
+/* Mobile Flat Underline Tabs */
+.ss-mob-tab {
+  color: var(--text-muted);
+  border-bottom-width: 2px;
+  border-bottom-color: transparent;
+  font-weight: 500;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.ss-mob-tab[aria-selected="true"] {
+  color: var(--text-primary);
+  border-bottom-color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Controls & Inputs (Crisp Sharp Geometry, 6px radius, 1px hairline) */
+.ss-input {
+  width: 100%;
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+  color: var(--text-primary);
+  border-radius: 6px;
+  transition: border-color 140ms ease;
+}
+
+.ss-input::placeholder {
+  color: var(--text-muted);
+}
+
+.ss-input:focus {
+  border-color: var(--text-primary);
+}
+
+.ss-cta {
+  background-color: var(--cta-bg);
+  color: var(--cta-text);
+  border-radius: 6px;
+  font-weight: 600;
+  transition: background-color 140ms ease, opacity 140ms ease;
+}
+
+.ss-cta:hover:not(:disabled) {
+  background-color: var(--cta-hover);
+}
+
+.ss-cta:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ss-btn-outline {
+  border: 1px solid var(--hairline);
+  background-color: transparent;
+  color: var(--text-secondary);
+  border-radius: 6px;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.ss-btn-outline:hover:not(:disabled) {
+  border-color: var(--hairline-strong);
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.ss-btn-outline:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ss-row-hover:hover {
+  background-color: var(--bg-hover);
+}
+
+/* Heatmap Matrix Cells */
+.hm-cell {
+  border-radius: 2px;
+  transition: transform 110ms ease, outline-color 110ms ease;
+}
+
+.hm-cell:hover {
+  transform: scale(1.1);
+  z-index: 3;
+}
+
+.hm-cell[aria-pressed="true"] {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 1px;
+  z-index: 4;
+}
+
+/* Focus Visibility */
+:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.ss-input:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 0;
+}
+
+/* Scrollbar hiding for mobile tab strip */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+  .hm-cell:hover {
+    transform: none;
+  }
+}

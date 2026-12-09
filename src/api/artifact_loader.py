@@ -23,8 +23,9 @@ def load_latest_artifact(pattern: str, artifacts_dir: str = "models_artifacts") 
             f"[FATAL] Required model artifact matching pattern '{pattern}' was not found in '{artifacts_dir}'."
         )
         
-    # Sort files lexicographically by timestamp in filename / mtime
-    latest_file = sorted(matching_files, key=lambda f: (os.path.getmtime(f), f))[-1]
+    # Sort deterministically by filename (YYYYMMDD suffix) rather than filesystem mtime,
+    # which can be reordered by git clone or Docker image layers.
+    latest_file = sorted(matching_files, key=lambda f: os.path.basename(f))[-1]
     
     try:
         artifact = joblib.load(latest_file)

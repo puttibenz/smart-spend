@@ -133,3 +133,13 @@ class TransactionsListResponse(BaseModel):
     limit: int
     skip: int
     items: List[TransactionItem]
+
+
+class HealthResponse(BaseModel):
+    """
+    Health check response schema for container orchestrators and uptime monitors.
+    """
+    status: str
+    artifacts_loaded: bool
+    dataset_rows: int
+    models_loaded: Dict[str, str]

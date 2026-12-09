@@ -1,516 +1,653 @@
 <!DOCTYPE html>
-<html lang="th" class="h-full bg-slate-50/80 text-slate-800">
+<html lang="en" class="h-full">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SmartSpend AI — Clean Modern Fintech Dashboard</title>
-  <!-- Tailwind CSS CDN -->
+  <title>SmartSpend AI — Expense Categorization &amp; Impulse Risk Analytics</title>
+
+  <!-- Anti-FOUC Theme Bootstrap (Default: Crisp Editorial Light) -->
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('smartspend-theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Tailwind CSS CDN & Config -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- Google Fonts: Inter & Prompt -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Prompt', 'Inter', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
-            },
-            gh: {
-              0: '#ebedf0',
-              1: '#9be9a8',
-              2: '#40c463',
-              3: '#30a14e',
-              4: '#216e39',
-            }
-          },
-          boxShadow: {
-            'card': '0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px 0 rgba(0, 0, 0, 0.03)',
-            'card-hover': '0 10px 25px -5px rgba(0, 0, 0, 0.06), 0 8px 10px -6px rgba(0, 0, 0, 0.04)',
+            sans: ['IBM Plex Sans', 'IBM Plex Sans Thai', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
           }
         }
       }
-    }
+    };
   </script>
-  <style>
-    body { font-family: 'Prompt', 'Inter', sans-serif; }
-    .stripe-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 1rem;
-      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.02);
-      transition: all 0.2s ease-in-out;
-    }
-    .stripe-card:hover {
-      box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.08);
-      border-color: #cbd5e1;
-    }
-    .gh-cell {
-      transition: transform 0.12s ease, outline 0.12s ease;
-    }
-    .gh-cell:hover {
-      transform: scale(1.25);
-      z-index: 30;
-      outline: 1.5px solid #0f172a;
-    }
-    /* Custom subtle scrollbar */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #f1f5f9; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-  </style>
-</head>
-<body class="min-h-full flex flex-col antialiased selection:bg-indigo-500 selection:text-white bg-slate-50/70 text-slate-800">
 
-  <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/90 backdrop-blur">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-indigo-500 flex items-center justify-center shadow-md shadow-indigo-500/20 text-white font-bold">
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Google Fonts: IBM Plex Sans, IBM Plex Sans Thai, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Flat Hairline Design System -->
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="min-h-full flex flex-col lg:flex-row antialiased">
+
+  <!-- Accessible Skip Link -->
+  <a href="#main-content" data-i18n="skipToMain"
+     class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-md focus:font-semibold focus:text-xs"
+     style="background-color: var(--cta-bg); color: var(--cta-text);">
+    Skip to main content
+  </a>
+
+  <!-- FIXED LEFT SIDEBAR (Desktop lg+) -->
+  <aside class="ss-sidebar hidden lg:flex lg:w-[232px] lg:flex-col lg:fixed lg:inset-y-0 border-r z-30">
+    <!-- Brand Lockup -->
+    <div class="px-5 pt-6 pb-5 border-b ss-hairline">
+      <div class="flex items-center gap-2.5">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+          <path d="M4 18V6h8M4 12h14M14 6l6 6-6 6" />
+        </svg>
+        <span class="text-sm font-semibold tracking-tight">SmartSpend AI</span>
+      </div>
+      <p class="mt-1 text-xs" style="color: var(--text-muted);" data-i18n="brandSubtitle">Expense &amp; Impulse Engine</p>
+    </div>
+
+    <!-- Primary 5-Tab Workspace Navigation -->
+    <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto" role="tablist" aria-label="Workspace Views">
+      <button type="button" role="tab" data-tab="overview" aria-controls="panel-overview" aria-selected="true"
+              class="ss-nav-btn w-full flex items-center gap-2.5 px-3 py-2 text-xs text-left cursor-pointer">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 14l4-4 4 3 5-6" />
+        </svg>
+        <span data-i18n="navOverview">Overview</span>
+      </button>
+
+      <button type="button" role="tab" data-tab="heatmap" aria-controls="panel-heatmap" aria-selected="false"
+              class="ss-nav-btn w-full flex items-center gap-2.5 px-3 py-2 text-xs text-left cursor-pointer">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="1" />
+          <path d="M3 10h18M9 4v16M15 4v16" />
+        </svg>
+        <span data-i18n="navHeatmap">Spending Heatmap</span>
+      </button>
+
+      <button type="button" role="tab" data-tab="simulator" aria-controls="panel-simulator" aria-selected="false"
+              class="ss-nav-btn w-full flex items-center gap-2.5 px-3 py-2 text-xs text-left cursor-pointer">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path stroke-linecap="round" d="M12 3v3m0 12v3M3 12h3m12 0h3" />
+          <circle cx="12" cy="12" r="4" />
+        </svg>
+        <span data-i18n="navSimulator">Live Predictor</span>
+      </button>
+
+      <button type="button" role="tab" data-tab="transactions" aria-controls="panel-transactions" aria-selected="false"
+              class="ss-nav-btn w-full flex items-center gap-2.5 px-3 py-2 text-xs text-left cursor-pointer">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h10" />
+        </svg>
+        <span data-i18n="navTransactions">Transactions</span>
+      </button>
+
+      <button type="button" role="tab" data-tab="benchmarks" aria-controls="panel-benchmarks" aria-selected="false"
+              class="ss-nav-btn w-full flex items-center gap-2.5 px-3 py-2 text-xs text-left cursor-pointer">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 11l3 3L22 4" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+        </svg>
+        <span data-i18n="navBenchmarks">Model Benchmarks</span>
+      </button>
+    </nav>
+
+    <!-- Sidebar Utility Footer -->
+    <div class="px-4 py-4 border-t ss-hairline space-y-3">
+      <div class="flex items-center gap-1.5 text-xs tabular-sans" style="color: var(--text-muted);">
+        <span class="inline-block w-1.5 h-1.5 rounded-full" style="background-color: var(--semantic-needs);" aria-hidden="true"></span>
+        <span id="sidebar-status-text" data-i18n="apiOnline">API Online · 1,646 rows</span>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <!-- EN / TH Language Switcher -->
+        <div class="inline-flex border ss-hairline rounded-md overflow-hidden text-xs" role="group" aria-label="Language toggle">
+          <button type="button" id="btn-lang-en" data-lang="en" class="px-2.5 py-1 font-medium cursor-pointer">EN</button>
+          <button type="button" id="btn-lang-th" data-lang="th" class="px-2.5 py-1 font-medium border-l ss-hairline cursor-pointer">ไทย</button>
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-lg font-bold tracking-tight text-slate-900">SmartSpend <span class="text-indigo-600">AI</span></h1>
-            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/60">Portfolio v1.0</span>
-          </div>
-          <p class="text-xs text-slate-500">AI-Powered Expense Categorization & Impulse Risk Engine</p>
+
+        <div class="flex items-center gap-1.5">
+          <!-- Light/Dark Toggle -->
+          <button type="button" id="btn-theme-toggle"
+                  class="ss-btn-outline inline-flex items-center justify-center p-1.5 cursor-pointer"
+                  aria-label="Toggle Light or Dark mode" title="Toggle Light / Dark">
+            <svg id="icon-sun" class="hidden w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+            </svg>
+            <svg id="icon-moon" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+
+          <!-- Refresh Data -->
+          <button type="button" id="btn-refresh"
+                  class="ss-btn-outline inline-flex items-center justify-center p-1.5 cursor-pointer"
+                  aria-label="Refresh analytics data" title="Refresh data">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
         </div>
       </div>
-      <div class="flex items-center gap-3">
-        <div class="hidden sm:flex items-center gap-2 text-xs font-medium text-slate-600 bg-slate-100/80 px-3 py-1.5 rounded-full border border-slate-200">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>FastAPI Backend Active</span>
+    </div>
+  </aside>
+
+  <!-- MOBILE COMPACT TOPBAR + FLAT UNDERLINE TAB STRIP (< lg) -->
+  <header class="lg:hidden sticky top-0 z-30 border-b ss-hairline" style="background-color: var(--bg-canvas);">
+    <div class="px-4 h-12 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M4 18V6h8M4 12h14M14 6l6 6-6 6" />
+        </svg>
+        <span class="text-sm font-semibold truncate">SmartSpend AI</span>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="inline-flex border ss-hairline rounded-md overflow-hidden text-xs" role="group" aria-label="Language toggle mobile">
+          <button type="button" data-lang="en" class="px-2 py-1 font-medium cursor-pointer">EN</button>
+          <button type="button" data-lang="th" class="px-2 py-1 font-medium border-l ss-hairline cursor-pointer">ไทย</button>
         </div>
-        <button id="btn-refresh" class="p-2 rounded-xl bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition border border-slate-200 shadow-sm" title="Refresh Data">
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+
+        <button type="button" id="btn-theme-toggle-mob"
+                class="ss-btn-outline inline-flex items-center justify-center p-1.5 cursor-pointer"
+                aria-label="Toggle Light or Dark mode">
+          <svg id="icon-sun-mob" class="hidden w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+          </svg>
+          <svg id="icon-moon-mob" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+
+        <button type="button" id="btn-refresh-mob"
+                class="ss-btn-outline inline-flex items-center justify-center p-1.5 cursor-pointer"
+                aria-label="Refresh analytics data">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
         </button>
       </div>
     </div>
+
+    <!-- Mobile Horizontal Flat Underline Tab Strip -->
+    <nav class="flex overflow-x-auto no-scrollbar border-t ss-hairline px-4 gap-5" role="tablist" aria-label="Mobile Workspace Views">
+      <button type="button" role="tab" data-tab="overview" aria-controls="panel-overview" aria-selected="true"
+              class="ss-mob-tab py-2.5 text-xs whitespace-nowrap cursor-pointer" data-i18n="navOverview">Overview</button>
+      <button type="button" role="tab" data-tab="heatmap" aria-controls="panel-heatmap" aria-selected="false"
+              class="ss-mob-tab py-2.5 text-xs whitespace-nowrap cursor-pointer" data-i18n="navHeatmap">Spending Heatmap</button>
+      <button type="button" role="tab" data-tab="simulator" aria-controls="panel-simulator" aria-selected="false"
+              class="ss-mob-tab py-2.5 text-xs whitespace-nowrap cursor-pointer" data-i18n="navSimulator">Live Predictor</button>
+      <button type="button" role="tab" data-tab="transactions" aria-controls="panel-transactions" aria-selected="false"
+              class="ss-mob-tab py-2.5 text-xs whitespace-nowrap cursor-pointer" data-i18n="navTransactions">Transactions</button>
+      <button type="button" role="tab" data-tab="benchmarks" aria-controls="panel-benchmarks" aria-selected="false"
+              class="ss-mob-tab py-2.5 text-xs whitespace-nowrap cursor-pointer" data-i18n="navBenchmarks">Model Benchmarks</button>
+    </nav>
   </header>
 
-  <!-- Main Content Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+  <!-- MAIN WORKSPACE -->
+  <main id="main-content" class="lg:pl-[232px] flex-1 min-w-0">
+    <div class="max-w-[1120px] mx-auto px-4 sm:px-8 lg:px-10 py-6 space-y-6">
 
-    <!-- 1. KPI Summary Cards Grid -->
-    <section>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        
-        <!-- Card 1: Total Spend -->
-        <div class="stripe-card p-5 relative overflow-hidden group">
-          <div class="flex items-center justify-between text-slate-500 mb-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">ยอดใช้จ่ายรวม (12 เดือน)</span>
-            <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            </div>
-          </div>
-          <div class="text-2xl font-extrabold text-slate-900 tracking-tight" id="kpi-total-spend">฿0.00</div>
-          <div class="mt-2 flex items-center gap-1.5 text-xs text-slate-500">
-            <span id="kpi-total-tx" class="font-bold text-slate-700">0</span> รายการธุรกรรมทั้งหมด
-          </div>
-        </div>
-
-        <!-- Card 2: Needs vs Wants -->
-        <div class="stripe-card p-5 relative overflow-hidden group">
-          <div class="flex items-center justify-between text-slate-500 mb-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">สัดส่วน Needs vs Wants</span>
-            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 18h12l3-18H3z"/></svg>
-            </div>
-          </div>
-          <div class="flex items-baseline gap-2">
-            <span class="text-2xl font-extrabold text-emerald-600" id="kpi-needs-pct">0%</span>
-            <span class="text-sm font-semibold text-slate-300">/</span>
-            <span class="text-2xl font-extrabold text-rose-500" id="kpi-wants-pct">0%</span>
-          </div>
-          <div class="mt-2 text-xs text-slate-500 truncate">
-            Needs: <span id="kpi-needs-amt" class="text-slate-700 font-semibold">฿0</span> | Wants: <span id="kpi-wants-amt" class="text-rose-600 font-semibold">฿0</span>
-          </div>
-        </div>
-
-        <!-- Card 3: Impulse Spending -->
-        <div class="stripe-card p-5 relative overflow-hidden group">
-          <div class="flex items-center justify-between text-slate-500 mb-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">ยอด Impulse Buying</span>
-            <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-            </div>
-          </div>
-          <div class="text-2xl font-extrabold text-rose-600" id="kpi-impulse-amt">฿0.00</div>
-          <div class="mt-2 flex items-center justify-between text-xs text-slate-500">
-            <span>คิดเป็น <span id="kpi-impulse-pct" class="text-rose-600 font-bold">0%</span> ของรายจ่าย</span>
-            <span id="kpi-impulse-count" class="font-medium text-slate-600">0 รายการ</span>
-          </div>
-        </div>
-
-        <!-- Card 4: Nudge Alerts -->
-        <div class="stripe-card p-5 relative overflow-hidden group">
-          <div class="flex items-center justify-between text-slate-500 mb-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Proactive Nudges</span>
-            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-            </div>
-          </div>
-          <div class="text-2xl font-extrabold text-amber-600" id="kpi-nudge-count">0</div>
-          <div class="mt-2 flex items-center gap-1 text-xs text-slate-500">
-            <span>เกณฑ์เตือนสติความเสี่ยงสูง (Score ≥ <span id="kpi-nudge-thresh" class="text-slate-700 font-bold">70</span>)</span>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- 2. Charts Section (Needs/Wants Doughnut + Monthly Trend) -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      
-      <!-- Chart Left: Needs vs Wants Breakdown -->
-      <div class="stripe-card p-6 lg:col-span-1 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between mb-3">
-            <div>
-              <h2 class="text-base font-bold text-slate-900">Needs vs Wants</h2>
-              <p class="text-xs text-slate-500">การจำแนกสัดส่วนรายจ่ายจริง</p>
-            </div>
-            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Model Tagged</span>
-          </div>
-          <div class="relative h-56 flex items-center justify-center mt-2">
-            <canvas id="chart-needs-wants"></canvas>
-          </div>
-        </div>
-        <div class="mt-4 pt-4 border-t border-slate-100 space-y-2 text-xs">
-          <div class="flex items-center justify-between text-slate-600">
-            <div class="flex items-center gap-2">
-              <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
-              <span class="font-medium">Needs (จำเป็น)</span>
-            </div>
-            <span id="legend-needs-val" class="font-bold text-slate-900">0%</span>
-          </div>
-          <div class="flex items-center justify-between text-slate-600">
-            <div class="flex items-center gap-2">
-              <span class="w-3 h-3 rounded-full bg-rose-500"></span>
-              <span class="font-medium">Wants (ฟุ่มเฟือย/ตามใจ)</span>
-            </div>
-            <span id="legend-wants-val" class="font-bold text-slate-900">0%</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Chart Right: Monthly Spending & Impulse Trend -->
-      <div class="stripe-card p-6 lg:col-span-2 flex flex-col justify-between">
-        <div class="flex items-center justify-between mb-4">
+      <!-- TAB 1: OVERVIEW -->
+      <section id="panel-overview" role="tabpanel" class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Monthly Spending & Impulse Trends</h2>
-            <p class="text-xs text-slate-500">แนวโน้มยอดใช้จ่ายรวมและยอดเงิน Impulse Buying ตลอด 12 เดือน</p>
+            <h1 class="text-xl sm:text-2xl font-semibold tracking-tight" data-i18n="overviewTitle">Spending Overview</h1>
+            <p class="text-xs mt-1" style="color: var(--text-secondary);" data-i18n="overviewSubtitle">12-month First-Jobber ledger · Jan 2025 – Jan 2026</p>
           </div>
-          <div class="flex items-center gap-4 text-xs">
-            <div class="flex items-center gap-1.5"><span class="w-3 h-1.5 rounded-full bg-indigo-500"></span><span class="font-medium text-slate-600">ยอดรวม</span></div>
-            <div class="flex items-center gap-1.5"><span class="w-3 h-1.5 rounded-full bg-rose-500"></span><span class="font-medium text-slate-600">Impulse</span></div>
-          </div>
+          <button type="button" data-tab-jump="benchmarks" class="text-xs underline underline-offset-4 self-start sm:self-auto cursor-pointer hover:opacity-75" style="color: var(--text-muted);" data-i18n="viewBenchmarksLink">
+            Audit Model Benchmarks →
+          </button>
         </div>
-        <div class="relative h-64 w-full">
-          <canvas id="chart-monthly-trend"></canvas>
-        </div>
-      </div>
 
-    </section>
-
-    <!-- 3. Spending Heatmap Matrix (GitHub Contribution Style) -->
-    <section class="stripe-card p-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-        <div>
-          <div class="flex items-center gap-2.5">
-            <h2 class="text-base font-bold text-slate-900">Spending & Impulse Risk Matrix</h2>
-            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">GitHub Style (7 Days × 24 Hours)</span>
+        <!-- Editorial KPI Metric Strip (Zero Card Boxes, 1px Hairline Vertical Dividers) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 border-y ss-hairline divide-y lg:divide-y-0 lg:divide-x divide-[var(--hairline)]">
+          <div class="py-4 pr-4 lg:pr-6 ss-hairline">
+            <div class="text-xs" style="color: var(--text-muted);" data-i18n="kpiTotalSpendLabel">Total Spend</div>
+            <div id="kpi-total-spend" class="mt-1.5 text-xl sm:text-2xl font-semibold tracking-tight tabular-nums">—</div>
+            <div class="mt-1 text-xs tabular-sans" style="color: var(--text-secondary);">
+              <span id="kpi-total-tx">—</span> <span data-i18n="kpiTotalTxSuffix">transactions</span>
+            </div>
           </div>
-          <p class="text-xs text-slate-500 mt-1">วิเคราะห์ความหนาแน่นของการใช้จ่ายและพฤติกรรมเสี่ยงรอบดึก (23:00–02:00) และช่วงเงินเดือนออก</p>
-        </div>
-        
-        <!-- GitHub Contribution Legend -->
-        <div class="flex items-center gap-2 text-xs text-slate-500 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200/80">
-          <span>Less</span>
-          <div class="flex gap-1 items-center">
-            <span class="w-3 h-3 rounded-[2px] bg-[#ebedf0] border border-slate-300/40" title="0 transactions"></span>
-            <span class="w-3 h-3 rounded-[2px] bg-[#9be9a8]" title="Level 1"></span>
-            <span class="w-3 h-3 rounded-[2px] bg-[#40c463]" title="Level 2"></span>
-            <span class="w-3 h-3 rounded-[2px] bg-[#30a14e]" title="Level 3"></span>
-            <span class="w-3 h-3 rounded-[2px] bg-[#216e39]" title="Level 4"></span>
-          </div>
-          <span>More</span>
-          <div class="flex items-center gap-1.5 ml-2 pl-2 border-l border-slate-200">
-            <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
-            <span class="text-rose-600 font-medium">Impulse Risk</span>
-          </div>
-        </div>
-      </div>
 
-      <!-- Heatmap Container -->
-      <div class="overflow-x-auto pb-2">
-        <div class="min-w-[700px]" id="heatmap-container">
-          <!-- Rendered dynamically by dashboard.js in GitHub Style -->
-        </div>
-      </div>
-    </section>
+          <div class="py-4 pl-4 lg:px-6 ss-hairline">
+            <div class="text-xs" style="color: var(--text-muted);" data-i18n="kpiNeedsWantsLabel">Needs / Wants</div>
+            <div class="mt-1.5 text-xl sm:text-2xl font-semibold tracking-tight tabular-nums">
+              <span id="kpi-needs-pct" style="color: var(--semantic-needs);">—%</span>
+              <span style="color: var(--text-muted);" class="font-normal"> / </span>
+              <span id="kpi-wants-pct" style="color: var(--semantic-wants);">—%</span>
+            </div>
+            <div class="mt-2 h-[3px] w-full flex overflow-hidden" style="background-color: var(--bg-subtle);" aria-hidden="true">
+              <div id="kpi-needs-bar" style="width: 50%; background-color: var(--semantic-needs);"></div>
+              <div id="kpi-wants-bar" style="width: 50%; background-color: var(--semantic-wants);"></div>
+            </div>
+          </div>
 
-    <!-- 4. Live AI Transaction Simulator (Split 2-Column Clean Card) -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      
-      <!-- Simulator Form (5 Cols) -->
-      <div class="stripe-card p-6 lg:col-span-5 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between mb-3">
-            <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <div class="py-4 pr-4 lg:px-6 ss-hairline">
+            <div class="text-xs" style="color: var(--text-muted);" data-i18n="kpiImpulseLabel">Impulse Spending</div>
+            <div id="kpi-impulse-amount" class="mt-1.5 text-xl sm:text-2xl font-semibold tracking-tight tabular-nums" style="color: var(--semantic-wants);">—</div>
+            <div class="mt-1 text-xs tabular-sans" style="color: var(--text-secondary);">
+              <span id="kpi-impulse-pct">—%</span> · <span id="kpi-impulse-count">—</span> <span data-i18n="txUnitSuffix">tx</span>
+            </div>
+          </div>
+
+          <div class="py-4 pl-4 lg:pl-6 ss-hairline">
+            <div class="text-xs" style="color: var(--text-muted);" data-i18n="kpiNudgesLabel">Proactive Nudges</div>
+            <div id="kpi-nudge-count" class="mt-1.5 text-xl sm:text-2xl font-semibold tracking-tight tabular-nums">—</div>
+            <div class="mt-1 text-xs tabular-sans" style="color: var(--text-secondary);" data-i18n="kpiNudgeRule">Threshold ≥ 70 pts</div>
+          </div>
+        </div>
+
+        <!-- Split Chart Row: Monthly Trends (8 cols) + Needs vs Wants (4 cols) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-8 xl:gap-0 xl:divide-x divide-[var(--hairline)]">
+          <!-- Monthly Trend Open Canvas -->
+          <div class="xl:col-span-8 xl:pr-8 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-sm font-semibold" data-i18n="chartTrendTitle">Monthly Spending &amp; Impulse Trends</h2>
+                <p class="text-xs" style="color: var(--text-muted);" data-i18n="chartTrendSubtitle">12-month total spend vs impulse-flagged spending trajectory</p>
               </div>
-              <h2 class="text-base font-bold text-slate-900">Live AI Simulator</h2>
+              <div class="flex items-center gap-4 text-xs" style="color: var(--text-secondary);">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="inline-block w-4 h-[2px]" style="background-color: var(--chart-total);"></span>
+                  <span data-i18n="legendTotalSpend">Total Spend</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="inline-block w-4 border-t-2 border-dashed" style="border-color: var(--chart-impulse);"></span>
+                  <span data-i18n="legendImpulseSpend">Impulse (Dashed)</span>
+                </span>
+              </div>
             </div>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">Real-time</span>
-          </div>
-          <p class="text-xs text-slate-500 mb-4">ทดสอบจำลองรายการใช้จ่ายใหม่ เพื่อให้ AI จำแนกหมวดหมู่และประเมินความเสี่ยงสดๆ</p>
-
-          <!-- Quick Presets -->
-          <div class="mb-4">
-            <label class="block text-xs font-semibold text-slate-600 mb-1.5">⚡ เลือกตัวอย่างสำเร็จรูป (Presets):</label>
-            <div class="grid grid-cols-3 gap-2 text-xs">
-              <button type="button" class="btn-preset px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 font-medium border border-slate-200 transition truncate text-left" data-preset="late-food">
-                🍕 GrabFood ดึก
-              </button>
-              <button type="button" class="btn-preset px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 font-medium border border-slate-200 transition truncate text-left" data-preset="lunch">
-                🍜 ข้าวเที่ยงปกติ
-              </button>
-              <button type="button" class="btn-preset px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 font-medium border border-slate-200 transition truncate text-left" data-preset="shopee-payday">
-                🛍️ Shopee สิ้นเดือน
-              </button>
+            <div class="relative h-[220px] w-full">
+              <canvas id="chart-monthly-trend"></canvas>
             </div>
           </div>
 
-          <!-- Input Form -->
-          <form id="predict-form" class="space-y-3">
-            <div>
-              <label for="input-merchant" class="block text-xs font-semibold text-slate-700 mb-1">ชื่อร้านค้า (Merchant) *</label>
-              <input type="text" id="input-merchant" required placeholder="เช่น GrabFood, Shopee, 7-Eleven, BTS" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition">
-            </div>
+          <!-- Needs vs Wants Summary -->
+          <div class="xl:col-span-4 xl:pl-8 min-w-0 border-t xl:border-t-0 pt-6 xl:pt-0 ss-hairline">
+            <h2 class="text-sm font-semibold" data-i18n="chartDoughnutTitle">Needs vs Wants Ratio</h2>
+            <p class="text-xs mb-5" style="color: var(--text-muted);" data-i18n="chartDoughnutSubtitle">Hybrid behavioral classification across full ledger</p>
 
-            <div>
-              <label for="input-memo" class="block text-xs font-semibold text-slate-700 mb-1">บันทึกช่วยจำ (Memo)</label>
-              <input type="text" id="input-memo" placeholder="เช่น สั่งมื้อดึกหิวมาก, ซื้อเสื้อผ้าลดราคา" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition">
-            </div>
-
-            <div class="grid grid-cols-3 gap-2.5">
-              <div class="col-span-1">
-                <label for="input-amount" class="block text-xs font-semibold text-slate-700 mb-1">ยอดเงิน (฿) *</label>
-                <input type="number" step="0.01" min="1" id="input-amount" required placeholder="350.00" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition">
+            <div class="flex items-center gap-5 mb-5">
+              <div class="relative w-[104px] h-[104px] shrink-0">
+                <canvas id="chart-needs-wants"></canvas>
+                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <span id="center-wants-pct" class="text-sm font-semibold tabular-nums">—%</span>
+                  <span class="text-[11px]" style="color: var(--text-muted);" data-i18n="labelWantsShort">Wants</span>
+                </div>
               </div>
-              <div class="col-span-1">
-                <label for="input-date" class="block text-xs font-semibold text-slate-700 mb-1">วันที่ *</label>
-                <input type="date" id="input-date" required class="w-full px-2 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:bg-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition">
-              </div>
-              <div class="col-span-1">
-                <label for="input-time" class="block text-xs font-semibold text-slate-700 mb-1">เวลา *</label>
-                <input type="time" id="input-time" required class="w-full px-2 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:bg-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition">
+              <div class="text-xs space-y-1 min-w-0">
+                <div class="font-medium" data-i18n="nwTakeaway">Baseline split overview</div>
+                <p style="color: var(--text-secondary);" data-i18n="nwDetail">Discretionary Wants amplify late-night and payday impulse spending windows.</p>
               </div>
             </div>
 
-            <button type="submit" id="btn-submit-predict" class="w-full mt-3 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-600/20 transition flex items-center justify-center gap-2">
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-              <span>ประมวลผลด้วย AI (Run Inference)</span>
-            </button>
-          </form>
+            <div class="border-t ss-hairline divide-y divide-[var(--hairline)] text-xs">
+              <div class="py-2.5 flex items-center justify-between gap-2 ss-hairline">
+                <span class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--semantic-needs);"></span>
+                  <span data-i18n="legendNeeds">Needs (Essential)</span>
+                </span>
+                <span id="legend-needs-amount" class="tabular-nums font-medium">—</span>
+              </div>
+              <div class="py-2.5 flex items-center justify-between gap-2 ss-hairline">
+                <span class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--semantic-wants);"></span>
+                  <span data-i18n="legendWants">Wants (Discretionary)</span>
+                </span>
+                <span id="legend-wants-amount" class="tabular-nums font-medium">—</span>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
 
-      <!-- Simulator Output Panel (7 Cols) -->
-      <div class="stripe-card p-6 lg:col-span-7 flex flex-col justify-between" id="prediction-result-panel">
-        <div>
-          <div class="flex items-center justify-between mb-4">
-            <h2 class="text-base font-bold text-slate-900">AI Inference Output</h2>
-            <span id="pred-risk-badge" class="px-3 py-1 text-xs font-bold rounded-full bg-slate-100 text-slate-600 border border-slate-200">
-              Ready for Input
+        <!-- Category Allocation Row (Stacked Bar Chart + Interactive Clickable Table) -->
+        <div class="border-t ss-hairline pt-6 grid grid-cols-1 xl:grid-cols-12 gap-8">
+          <div class="xl:col-span-6 min-w-0">
+            <h2 class="text-sm font-semibold" data-i18n="chartCategoryTitle">Category Allocation (Needs vs Wants)</h2>
+            <p class="text-xs mb-3" style="color: var(--text-muted);" data-i18n="chartCategorySubtitle">NLP spend split across 6 behavioral categories</p>
+            <div class="relative h-[215px] w-full">
+              <canvas id="chart-category-breakdown"></canvas>
+            </div>
+          </div>
+
+          <div class="xl:col-span-6 min-w-0">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+              <h2 class="text-sm font-semibold" data-i18n="catLedgerHeading">Interactive Category Ledger</h2>
+              <span class="text-xs" style="color: var(--text-muted);" data-i18n="catClickHint">Click a row to filter Transactions →</span>
+            </div>
+            <div class="overflow-x-auto border-y ss-hairline">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="border-b ss-hairline" style="color: var(--text-muted);">
+                    <th class="py-2.5 pr-3 font-medium" data-i18n="thCategory">Category</th>
+                    <th class="py-2.5 px-3 font-medium text-right" data-i18n="thTxCount">Tx</th>
+                    <th class="py-2.5 px-3 font-medium text-right" data-i18n="thShare">Share</th>
+                    <th class="py-2.5 pl-3 font-medium text-right" data-i18n="thTotal">Total (THB)</th>
+                  </tr>
+                </thead>
+                <tbody id="category-ledger-body" class="divide-y divide-[var(--hairline)]"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SPENDING HEATMAP -->
+      <section id="panel-heatmap" role="tabpanel" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-semibold tracking-tight" data-i18n="heatmapTitle">7×24 Time-of-Day Spending Heatmap</h1>
+            <p class="text-xs mt-1" style="color: var(--text-secondary);" data-i18n="heatmapSubtitle">Inspect hourly spend density &amp; late-night impulse clusters (23:00–02:59).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs" style="color: var(--text-muted);">
+            <span data-i18n="heatmapLess">Less</span>
+            <span class="flex items-center gap-1" aria-hidden="true">
+              <span class="w-3 h-3 rounded-[2px]" style="background-color: var(--hm-0);"></span>
+              <span class="w-3 h-3 rounded-[2px]" style="background-color: var(--hm-1);"></span>
+              <span class="w-3 h-3 rounded-[2px]" style="background-color: var(--hm-2);"></span>
+              <span class="w-3 h-3 rounded-[2px]" style="background-color: var(--hm-3);"></span>
+              <span class="w-3 h-3 rounded-[2px]" style="background-color: var(--hm-4);"></span>
+            </span>
+            <span data-i18n="heatmapMore">More</span>
+            <span class="inline-flex items-center gap-1.5 pl-2 border-l ss-hairline">
+              <span class="w-3 h-3 rounded-[2px] border-[1.5px]" style="border-color: var(--hm-impulse-border); background-color: var(--semantic-wants-soft);"></span>
+              <span style="color: var(--semantic-wants-text);" data-i18n="heatmapImpulseLegend">Late-Night Impulse</span>
             </span>
           </div>
+        </div>
 
-          <!-- Empty State Placeholder -->
-          <div id="pred-empty-state" class="py-14 flex flex-col items-center justify-center text-center text-slate-400">
-            <div class="w-14 h-14 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center mb-3 text-slate-400">
-              <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+        <!-- Inline Hairline Telemetry Inspector Strip -->
+        <div id="heatmap-inspector" class="grid grid-cols-2 sm:grid-cols-5 border-y ss-hairline divide-y sm:divide-y-0 sm:divide-x divide-[var(--hairline)] py-1">
+          <div class="py-2.5 pr-4 ss-hairline">
+            <div class="text-xs" style="color: var(--text-muted);" data-i18n="inspectorSlotLabel">Selected Slot</div>
+            <div id="ins-slot" class="mt-0.5 text-sm font-semibold tabular-nums">—</div>
+          </div>
+          <div class="py-2.5 pl-4 sm:px-4 ss-hairline">
+            <div class="text-xs" style="color: var(--text-muted);" data-i18n="inspectorWindowLabel">Window Status</div>
+            <div id="ins-status" class="mt-0.5 text-sm font-medium">—</div>
+          </div>
+          <div class="py-2.5 pr-4 sm:px-4 ss-hairline">
+            <div class="text-xs" style="color: var(--text-muted);" data-i18n="inspectorSpend">Total Spend</div>
+            <div id="ins-amount" class="mt-0.5 text-sm font-semibold tabular-nums">—</div>
+          </div>
+          <div class="py-2.5 pl-4 sm:px-4 ss-hairline">
+            <div class="text-xs" style="color: var(--text-muted);" data-i18n="inspectorTx">Transactions</div>
+            <div id="ins-count" class="mt-0.5 text-sm font-semibold tabular-nums">—</div>
+          </div>
+          <div class="py-2.5 col-span-2 sm:col-span-1 sm:pl-4 ss-hairline">
+            <div class="text-xs" style="color: var(--text-muted);" data-i18n="inspectorImpulse">Impulse Flagged</div>
+            <div id="ins-impulse" class="mt-0.5 text-sm font-semibold tabular-nums">—</div>
+          </div>
+        </div>
+
+        <!-- Keyboard-Accessible 7x24 Matrix directly on canvas -->
+        <div id="heatmap-container" class="overflow-x-auto pb-2">
+          <p class="text-xs py-6 text-center" style="color: var(--text-muted);" data-i18n="heatmapInspectorLoading">Loading hourly matrix...</p>
+        </div>
+
+        <p class="text-xs" style="color: var(--text-muted);" data-i18n="hmKeyHint">Tip: Hover, click, or use Tab + Enter on any cell to inspect hourly spend and impulse counts.</p>
+      </section>
+
+      <!-- TAB 3: LIVE PREDICTOR -->
+      <section id="panel-simulator" role="tabpanel" class="hidden space-y-6">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-semibold tracking-tight" data-i18n="simTitle">Live AI Predictor &amp; Simulator</h1>
+          <p class="text-xs mt-1" style="color: var(--text-secondary);" data-i18n="simSubtitle">Real-time inference with zero train-serve skew across NLP categorization, Needs/Wants, and dual v1/v2 impulse risk.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-0 lg:divide-x divide-[var(--hairline)] border-t ss-hairline pt-6">
+          <!-- Left Form (5 cols) -->
+          <div class="lg:col-span-5 lg:pr-8 space-y-4">
+            <!-- Subtle Text-Link Presets -->
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs border-b ss-hairline pb-3">
+              <span style="color: var(--text-muted);" data-i18n="simPresetsLabel">Presets:</span>
+              <button type="button" id="preset-late-food" class="underline underline-offset-4 hover:opacity-75 cursor-pointer" data-i18n="presetLateFood">Late GrabFood</button>
+              <span style="color: var(--hairline-strong);">·</span>
+              <button type="button" id="preset-lunch" class="underline underline-offset-4 hover:opacity-75 cursor-pointer" data-i18n="presetLunch">Normal Lunch</button>
+              <span style="color: var(--hairline-strong);">·</span>
+              <button type="button" id="preset-shopee" class="underline underline-offset-4 hover:opacity-75 cursor-pointer" data-i18n="presetShopee">Payday Shopee</button>
             </div>
-            <p class="text-sm font-semibold text-slate-700">กรอกข้อมูลหรือเลือก Preset ด้านซ้ายเพื่อทดสอบ AI</p>
-            <p class="text-xs text-slate-400 mt-1">โมเดลจะประมวลผล Categorization + Needs/Wants + Impulse Risk ทันที</p>
+
+            <!-- Inline Error Container (Left-accent bar, zero noisy box) -->
+            <div id="sim-error-alert" role="alert" aria-live="assertive" class="hidden border-l-2 pl-3 py-1.5 text-xs"
+                 style="border-color: var(--semantic-wants); color: var(--semantic-wants-text); background-color: var(--semantic-wants-soft);">
+              <strong class="block font-semibold" data-i18n="simErrorTitle">Could not run prediction</strong>
+              <span id="sim-error-message"></span>
+            </div>
+
+            <form id="live-predict-form" class="space-y-3.5" novalidate>
+              <div>
+                <label for="input-merchant" class="block text-xs font-medium mb-1" data-i18n="labelMerchant">Merchant Name *</label>
+                <input id="input-merchant" type="text" required class="ss-input px-3 py-2 text-xs"
+                       placeholder="e.g. GrabFood Delivery, Shopee, 7-Eleven" data-i18n-ph="phMerchant">
+              </div>
+
+              <div>
+                <label for="input-memo" class="block text-xs font-medium mb-1" data-i18n="labelMemo">Transaction Memo</label>
+                <input id="input-memo" type="text" class="ss-input px-3 py-2 text-xs"
+                       placeholder="e.g. Late night pizza craving, Flash sale order" data-i18n-ph="phMemo">
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label for="input-amount" class="block text-xs font-medium mb-1" data-i18n="labelAmount">Amount (THB) *</label>
+                  <input id="input-amount" type="number" step="0.01" min="0.01" required value="450.00" class="ss-input px-3 py-2 text-xs tabular-nums">
+                </div>
+                <div>
+                  <label for="input-date" class="block text-xs font-medium mb-1" data-i18n="labelDate">Date *</label>
+                  <input id="input-date" type="date" required value="2025-01-26" class="ss-input px-3 py-2 text-xs tabular-nums">
+                </div>
+                <div>
+                  <label for="input-time" class="block text-xs font-medium mb-1" data-i18n="labelTime">Time *</label>
+                  <input id="input-time" type="time" required value="23:45" class="ss-input px-3 py-2 text-xs tabular-nums">
+                </div>
+              </div>
+
+              <button type="submit" id="btn-submit-predict" class="ss-cta w-full py-2.5 px-4 text-xs cursor-pointer inline-flex items-center justify-center gap-2">
+                <span data-i18n="btnRunInference">Run AI Inference</span>
+              </button>
+            </form>
           </div>
 
-          <!-- Live Result Box -->
-          <div id="pred-result-box" class="hidden space-y-4">
-            
-            <!-- Result Row 1: Category & Needs/Wants -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80">
-                <span class="text-xs font-semibold text-slate-500 block mb-1">หมวดหมู่ที่จำแนกได้ (NLP Category)</span>
-                <div class="flex items-center justify-between">
-                  <span id="pred-category-name" class="text-lg font-extrabold text-indigo-600 capitalize">-</span>
-                  <span id="pred-category-conf" class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-bold">Confidence 0%</span>
-                </div>
-              </div>
-
-              <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80">
-                <span class="text-xs font-semibold text-slate-500 block mb-1">การจำแนก Needs vs Wants</span>
-                <div class="flex items-center justify-between">
-                  <span id="pred-needs-wants-tag" class="text-lg font-extrabold text-emerald-600">-</span>
-                  <span id="pred-needs-wants-reason" class="text-xs text-slate-500 truncate max-w-[140px]" title="">-</span>
-                </div>
-              </div>
+          <!-- Right Editorial Output Report (7 cols, Zero Nested Gray Boxes) -->
+          <div class="lg:col-span-7 lg:pl-8 ss-hairline">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-medium uppercase tracking-wider" style="color: var(--text-muted);" data-i18n="outputTitle">Inference Output</span>
+              <span id="pred-risk-badge" class="text-xs font-semibold tabular-sans" data-i18n="outputReadyBadge">Ready for Input</span>
             </div>
 
-            <!-- Result Row 2: Dual Impulse Risk Output -->
-            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-3">
-              <div class="flex items-center justify-between">
-                <div>
-                  <span class="text-xs font-semibold text-slate-500">Impulse Risk Score (v1 Rule-Based)</span>
-                  <div class="flex items-baseline gap-1.5 mt-0.5">
-                    <span id="pred-v1-score" class="text-3xl font-black text-slate-900">0</span>
-                    <span class="text-xs font-medium text-slate-400">/ 100</span>
+            <!-- Empty Prompt State -->
+            <div id="pred-empty-state" class="border-t ss-hairline py-10 space-y-1.5">
+              <p class="text-sm font-medium" data-i18n="outputEmptyTitle">Enter a transaction or pick a preset above</p>
+              <p class="text-xs" style="color: var(--text-secondary);" data-i18n="outputEmptyDesc">Returns predicted category, Needs vs Wants reasoning, and dual v1 Heuristic + v2 ML impulse risk scoring.</p>
+            </div>
+
+            <!-- Active Hairline Report -->
+            <div id="pred-result-box" class="hidden space-y-5">
+              <!-- Side-by-Side Dual Score Readout -->
+              <div class="grid grid-cols-2 border-y ss-hairline divide-x divide-[var(--hairline)] py-4">
+                <div class="pr-4 ss-hairline">
+                  <div class="text-xs" style="color: var(--text-muted);" data-i18n="outputV1Label">v1 Heuristic Score</div>
+                  <div class="mt-1 text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums">
+                    <span id="res-v1-score">0</span>
+                    <span class="text-xs font-normal" style="color: var(--text-muted);">/ 100</span>
                   </div>
                 </div>
-                <div class="text-right">
-                  <span class="text-xs font-semibold text-slate-500">v2 ML Probability</span>
-                  <div class="text-2xl font-extrabold text-indigo-600" id="pred-v2-prob">0.0%</div>
+                <div class="pl-4 ss-hairline">
+                  <div class="text-xs" style="color: var(--text-muted);" data-i18n="outputV2Label">v2 ML Impulse Probability</div>
+                  <div id="res-v2-prob" class="mt-1 text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums">0.0%</div>
                 </div>
               </div>
 
-              <!-- Score Bar -->
-              <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
-                <div id="pred-score-bar" class="h-3 rounded-full bg-gradient-to-r from-emerald-500 via-amber-500 to-rose-500 transition-all duration-500" style="width: 0%"></div>
+              <!-- Thin Score Track -->
+              <div class="h-1.5 w-full overflow-hidden" style="background-color: var(--bg-subtle);" aria-hidden="true">
+                <div id="res-v1-bar" class="h-full transition-all duration-300" style="width: 0%; background: linear-gradient(90deg, var(--semantic-needs), var(--semantic-wants));"></div>
               </div>
 
-              <!-- 4-Factor Breakdown Chips -->
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-200 text-xs">
-                <div class="p-2 rounded-lg bg-white border border-slate-200">
-                  <span class="text-slate-400 block text-[10px] font-semibold">🌙 Late-Night (25)</span>
-                  <span id="chip-late" class="font-bold text-slate-800">0 pts</span>
+              <!-- 6-Row Flat Key-Value Hairline Table -->
+              <dl class="divide-y divide-[var(--hairline)] border-t ss-hairline text-xs">
+                <div class="py-2.5 flex items-baseline justify-between gap-4 ss-hairline">
+                  <dt class="shrink-0" style="color: var(--text-muted);" data-i18n="outputCatLabel">Predicted Category (NLP)</dt>
+                  <dd class="font-medium text-right tabular-sans">
+                    <span id="res-category" class="uppercase font-semibold">—</span>
+                    <span id="res-cat-conf" class="ml-1.5 tabular-nums" style="color: var(--text-muted);">—</span>
+                  </dd>
                 </div>
-                <div class="p-2 rounded-lg bg-white border border-slate-200">
-                  <span class="text-slate-400 block text-[10px] font-semibold">💵 Payday (25)</span>
-                  <span id="chip-payday" class="font-bold text-slate-800">0 pts</span>
+
+                <div class="py-2.5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4 ss-hairline">
+                  <dt class="shrink-0" style="color: var(--text-muted);" data-i18n="outputNwLabel">Needs vs Wants</dt>
+                  <dd class="sm:text-right leading-relaxed">
+                    <span id="res-nw-tag" class="font-semibold">—</span>
+                    <span style="color: var(--text-muted);"> — </span>
+                    <span id="res-nw-reason" style="color: var(--text-secondary);">—</span>
+                  </dd>
                 </div>
-                <div class="p-2 rounded-lg bg-white border border-slate-200">
-                  <span class="text-slate-400 block text-[10px] font-semibold">🛍️ Wants (20)</span>
-                  <span id="chip-wants" class="font-bold text-slate-800">0 pts</span>
+
+                <div class="py-2.5 flex items-baseline justify-between gap-4 ss-hairline">
+                  <dt style="color: var(--text-muted);" data-i18n="kvLateNight">Late-Night Risk (23:00–02:59)</dt>
+                  <dd id="chip-late-night" class="font-medium tabular-nums">—</dd>
                 </div>
-                <div class="p-2 rounded-lg bg-white border border-slate-200">
-                  <span class="text-slate-400 block text-[10px] font-semibold">📈 Anomaly (30)</span>
-                  <span id="chip-anomaly" class="font-bold text-slate-800">0 pts</span>
+
+                <div class="py-2.5 flex items-baseline justify-between gap-4 ss-hairline">
+                  <dt style="color: var(--text-muted);" data-i18n="kvPayday">Payday Window (25th–28th)</dt>
+                  <dd id="chip-payday" class="font-medium tabular-nums">—</dd>
                 </div>
+
+                <div class="py-2.5 flex items-baseline justify-between gap-4 ss-hairline">
+                  <dt style="color: var(--text-muted);" data-i18n="kvWantsBonus">Wants Classification Bonus</dt>
+                  <dd id="chip-wants" class="font-medium tabular-nums">—</dd>
+                </div>
+
+                <div class="py-2.5 flex items-baseline justify-between gap-4 ss-hairline">
+                  <dt style="color: var(--text-muted);" data-i18n="kvAnomaly">Amount Z-Score Anomaly</dt>
+                  <dd id="chip-anomaly" class="font-medium tabular-nums">—</dd>
+                </div>
+              </dl>
+
+              <!-- Editorial Left-Bordered Proactive Nudge Callout -->
+              <div id="res-nudge-banner" class="hidden border-l-2 pl-3.5 py-2 text-xs">
+                <div class="font-semibold" data-i18n="nudgeTriggeredTitle">Proactive Nudge Triggered</div>
+                <p id="res-nudge-desc" class="mt-0.5" style="color: var(--text-secondary);">—</p>
               </div>
             </div>
-
-            <!-- Proactive Nudge Alert Box (Conditional) -->
-            <div id="pred-nudge-box" class="hidden p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-3">
-              <div class="p-1 rounded-lg bg-rose-100 text-rose-600 shrink-0 mt-0.5">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-              </div>
-              <div>
-                <span class="font-bold text-rose-900 block text-sm">🚨 Proactive Nudge Alert!</span>
-                <span class="text-rose-700">รายการนี้มีความเสี่ยงสูงที่จะเป็นการซื้อตามอารมณ์ (Impulse Buying) แนะนำให้รอ 24 ชั่วโมงก่อนตัดสินใจจ่าย</span>
-              </div>
-            </div>
-
           </div>
         </div>
-      </div>
+      </section>
 
-    </section>
-
-    <!-- 5. Transaction Explorer Table -->
-    <section class="stripe-card p-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
-        <div>
-          <h2 class="text-base font-bold text-slate-900">Transaction Explorer</h2>
-          <p class="text-xs text-slate-500">ค้นหา กรอง และตรวจสอบรายการธุรกรรมพร้อมผลการประเมินความเสี่ยง</p>
+      <!-- TAB 4: TRANSACTIONS -->
+      <section id="panel-transactions" role="tabpanel" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-semibold tracking-tight" data-i18n="txTitle">Transaction Ledger</h1>
+            <p class="text-xs mt-1" style="color: var(--text-secondary);" data-i18n="txSubtitle">Pre-scored transaction history with search, category, and Nudge alert filters.</p>
+          </div>
+          <div class="text-xs tabular-nums" style="color: var(--text-muted);">
+            <span id="page-start-idx">0</span>–<span id="page-end-idx">0</span> / <span id="page-total-tx">0</span> <span data-i18n="txUnitSuffix">tx</span>
+          </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2.5">
-          <!-- Search Input -->
-          <div class="relative">
-            <input type="text" id="table-search" placeholder="ค้นหาร้านค้า, memo, หมวด..." class="w-48 sm:w-64 pl-8 pr-3 py-1.5 text-xs rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition">
-            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+
+        <!-- Inline Hairline Filter Strip -->
+        <div class="flex flex-wrap items-center gap-3 border-y ss-hairline py-3 text-xs">
+          <div class="relative flex-1 min-w-[200px]">
+            <input id="filter-search" type="text" class="ss-input pl-3 pr-8 py-1.5 text-xs"
+                   placeholder="Search merchant or memo..." data-i18n-ph="phSearch">
+            <button type="button" id="btn-clear-search"
+                    class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1 cursor-pointer hover:opacity-75"
+                    style="color: var(--text-muted);" aria-label="Clear search">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
           </div>
 
-          <!-- Category Filter Dropdown -->
-          <select id="table-category-filter" class="px-3 py-1.5 text-xs font-medium rounded-xl bg-slate-50 border border-slate-200 text-slate-700 focus:bg-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition">
-            <option value="all">ทุกหมวดหมู่ (All Categories)</option>
-            <option value="food">Food</option>
-            <option value="shopping">Shopping</option>
-            <option value="transport">Transport</option>
-            <option value="bills">Bills</option>
-            <option value="entertainment">Entertainment</option>
-            <option value="other">Other</option>
+          <select id="filter-category" class="ss-input w-auto px-2.5 py-1.5 text-xs cursor-pointer" aria-label="Filter by category">
+            <option value="all" data-i18n="pillAllCategories">All Categories</option>
+            <option value="food">food</option>
+            <option value="shopping">shopping</option>
+            <option value="bills">bills</option>
+            <option value="transport">transport</option>
+            <option value="entertainment">entertainment</option>
+            <option value="other">other</option>
           </select>
 
-          <!-- Nudge Only Toggle -->
-          <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer select-none transition">
-            <input type="checkbox" id="toggle-nudge-only" class="rounded text-rose-600 focus:ring-0">
-            <span>เฉพาะ Nudge 🚨</span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="filter-nudge-only" type="checkbox" class="rounded cursor-pointer">
+            <span data-i18n="labelNudgeOnly">Nudge Alerts Only (≥ 70)</span>
           </label>
+
+          <button type="button" id="btn-reset-filters"
+                  class="hidden underline underline-offset-4 ml-auto cursor-pointer hover:opacity-75"
+                  style="color: var(--text-secondary);" data-i18n="btnResetFilters">
+            Reset filters
+          </button>
         </div>
-      </div>
 
-      <!-- Transactions Table -->
-      <div class="overflow-x-auto rounded-xl border border-slate-200">
-        <table class="w-full text-left text-xs text-slate-700">
-          <thead class="bg-slate-50 text-slate-500 uppercase tracking-wider text-[10px] font-bold border-b border-slate-200">
-            <tr>
-              <th class="px-4 py-3">วัน / เวลา</th>
-              <th class="px-4 py-3">ร้านค้า (Merchant) & Memo</th>
-              <th class="px-4 py-3 text-right">ยอดเงิน (฿)</th>
-              <th class="px-4 py-3">หมวดหมู่ (Category)</th>
-              <th class="px-4 py-3 text-center">Needs/Wants</th>
-              <th class="px-4 py-3 text-center">Impulse Score</th>
-              <th class="px-4 py-3 text-center">Nudge Alert</th>
-            </tr>
-          </thead>
-          <tbody id="transactions-table-body" class="divide-y divide-slate-100 bg-white">
-            <!-- Rendered by dashboard.js -->
-          </tbody>
-        </table>
-      </div>
+        <!-- Borderless-Sided Clean Ledger Table -->
+        <div class="overflow-x-auto border-b ss-hairline">
+          <table class="w-full text-xs text-left border-collapse min-w-[680px]">
+            <thead>
+              <tr class="border-b ss-hairline" style="color: var(--text-muted);">
+                <th class="py-2.5 pr-3 font-medium" data-i18n="thDateTime">Date / Time</th>
+                <th class="py-2.5 px-3 font-medium" data-i18n="thMerchant">Merchant &amp; Memo</th>
+                <th class="py-2.5 px-3 font-medium" data-i18n="thCategory">Category</th>
+                <th class="py-2.5 px-3 font-medium" data-i18n="thTag">Type</th>
+                <th class="py-2.5 px-3 font-medium text-right" data-i18n="thAmount">Amount (THB)</th>
+                <th class="py-2.5 px-3 font-medium text-right" data-i18n="thScore">Score</th>
+                <th class="py-2.5 pl-3 font-medium text-right" data-i18n="thNudge">Status</th>
+              </tr>
+            </thead>
+            <tbody id="transactions-table-body" class="divide-y divide-[var(--hairline)]"></tbody>
+          </table>
+        </div>
 
-      <!-- Pagination Footer -->
-      <div class="mt-4 flex items-center justify-between text-xs text-slate-500">
+        <!-- Pagination Controls -->
+        <div class="flex items-center justify-between text-xs pt-1">
+          <span id="page-indicator" class="tabular-nums" style="color: var(--text-muted);">Page 1 / 1</span>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-prev-page" class="ss-btn-outline px-3 py-1.5 cursor-pointer" data-i18n="btnPrev">Previous</button>
+            <button type="button" id="btn-next-page" class="ss-btn-outline px-3 py-1.5 cursor-pointer" data-i18n="btnNext">Next</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: MODEL BENCHMARKS (Promoted from Modal to Full-Page Workspace View) -->
+      <section id="panel-benchmarks" role="tabpanel" class="hidden space-y-7">
         <div>
-          แสดง <span id="page-start-idx" class="font-bold text-slate-800">1</span> - <span id="page-end-idx" class="font-bold text-slate-800">50</span> จากทั้งหมด <span id="page-total-tx" class="font-bold text-slate-800">0</span> รายการ
+          <h1 class="text-xl sm:text-2xl font-semibold tracking-tight" data-i18n="benchmarksTitle">Model Evaluation &amp; Benchmarks</h1>
+          <p class="text-xs mt-1" style="color: var(--text-secondary);" data-i18n="benchmarksSubtitle">Phase 1 Thai/EN NLP categorization generalization and Phase 2 Needs/Wants + dual Impulse scoring audit.</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button id="btn-prev-page" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 font-medium text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition">
-            ย้อนกลับ
-          </button>
-          <button id="btn-next-page" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 font-medium text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition">
-            ถัดไป
-          </button>
-        </div>
-      </div>
-    </section>
 
+        <div id="benchmarks-body" class="space-y-7">
+          <p class="text-xs py-6" style="color: var(--text-muted);" data-i18n="benchmarksLoading">Loading evaluation metrics from API...</p>
+        </div>
+      </section>
+
+    </div>
   </main>
 
-  <!-- Footer -->
-  <footer class="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-400">
-    <p>SmartSpend AI — Solo Portfolio Project • Clean Stripe SaaS Style • Built with FastAPI, Scikit-learn, LightGBM, Tailwind CSS & Chart.js</p>
-  </footer>
-
-  <!-- Link JavaScript -->
   <script src="/static/dashboard.js"></script>
 </body>
 </html>

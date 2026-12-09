@@ -288,3 +288,36 @@ def test_10_dashboard_matches_live_predict_for_same_transaction(client: TestClie
     assert live_pred["impulse_score_v1"] == matching_item["impulse_score"], (
         f"Mismatch in impulse_score: Live Predict ({live_pred['impulse_score_v1']}) vs Dashboard Table ({matching_item['impulse_score']})"
     )
+
+
+def test_11_health_endpoint(client: TestClient):
+    """Assert GET /health returns HTTP 200 with loaded artifacts and dataset row count."""
+    res = client.get("/health")
+    assert res.status_code == 200
+    data = res.json()
+
+    assert data["status"] == "ok"
+    assert data["artifacts_loaded"] is True
+    assert data["dataset_rows"] == 1646
+    assert "category_model" in data["models_loaded"]
+    assert "impulse_v2_model" in data["models_loaded"]
+
+
+def test_12_load_latest_artifact_ignores_mtime(tmp_path):
+    """Assert load_latest_artifact sorts by filename rather than filesystem mtime."""
+    import joblib
+    import time
+
+    old_path = tmp_path / "model_phase1_20260828.joblib"
+    new_path = tmp_path / "model_phase1_20260829.joblib"
+
+    joblib.dump({"version": "old"}, old_path)
+    joblib.dump({"version": "new"}, new_path)
+
+    now = time.time()
+    os.utime(new_path, (now - 3600, now - 3600))
+    os.utime(old_path, (now + 3600, now + 3600))
+
+    loaded_obj, loaded_path = load_latest_artifact("model_phase1_*.joblib", str(tmp_path))
+    assert loaded_obj == {"version": "new"}
+    assert os.path.basename(loaded_path) == "model_phase1_20260829.joblib"
