@@ -22,13 +22,13 @@
 2. **Impulse Risk Scoring & Needs/Wants Engine:**
    - **Needs vs Wants Tagging:** จำแนกระดับ Transaction ด้วย Expanding Category Median (`Amount > 1.5x Median`) ปราศจาก Feature Double-Counting
    - **Dual Impulse Scoring:** ประเมินความเสี่ยงด้วย **v1 Rule-Based Score (0–100)** พร้อม Cold-Start Rescaling (30 วันแรก) และ **v2 Machine Learning Model (Logistic Regression)** ที่ผ่านการพิสูจน์ด้วย **5-Fold Stratified Cross-Validation**
-3. **Interactive Dashboard & REST API:** พัฒนาด้วย FastAPI + Swiss Minimalist SPA (Tailwind CSS + Chart.js + CSS Design Tokens) รองรับ **สลับภาษา EN / ไทย**, **Light / Dark Mode**, KPIs, กราฟ **Category Breakdown**, **Spending Heatmap 7×24 พร้อม Cell Inspector**, แผง **AI Model Benchmarks**, Transaction Explorer และ Live AI Simulator พร้อม `Dockerfile` และ GitHub Actions CI
+3. **Interactive Dashboard & REST API:** พัฒนาด้วย FastAPI + SPA ดีไซน์ **Swiss Modernism 2.0** (Tailwind CSS + Chart.js + CSS Design Tokens) ในโครงสร้าง **Left Sidebar 5 แท็บ** (`Overview`, `Spending Heatmap`, `Live Predictor`, `Transactions`, `Model Benchmarks`) บนพื้นเรียบเส้นคั่นบาง `1px` รองรับ **สลับภาษา EN / ไทย**, **Light / Dark Mode**, ตารางหมวดหมู่ที่คลิกกรองธุรกรรมได้ทันที, **Spending Heatmap 7×24 พร้อม Inline Inspector** และ Live AI Predictor พร้อม `Dockerfile` และ GitHub Actions CI
 
 ---
 
 ## 🖥️ ตัวอย่างหน้าจอการใช้งาน (Interactive Dashboard Preview)
 
-> *หมายเหตุ: ภาพตัวอย่างแสดงโหมดเริ่มต้น **English Swiss Clean Light** (ผู้ใช้สามารถสลับเป็น **ภาษาไทย** หรือ **Dark Mode** ได้จากแถบด้านบนทันที)*
+> *หมายเหตุ: ภาพตัวอย่างแสดงโหมดเริ่มต้น **English Crisp Editorial Light** (ผู้ใช้สามารถสลับเป็น **ภาษาไทย** หรือ **Dark Mode** ได้จากมุมล่างของ Sidebar ทันที)*
 
 ### 1. KPI Summary, Needs vs Wants, Monthly Trends & Category Breakdown
 ![Dashboard Overview](docs/assets/dashboard-overview.png)

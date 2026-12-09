@@ -24,13 +24,13 @@ The system integrates three core components with **zero train-serve skew**:
 2. **Needs vs Wants & Dual Impulse Risk Engine:**
    - **Transaction-Level Needs/Wants Tagging:** Uses category defaults combined with a leakage-free expanding historical median override (`amount > 1.5x category median`), avoiding feature double-counting.
    - **Dual Impulse Scoring:** Combines an interpretable **v1 Rule-Based Score (0–100)** (with 30-day cold-start rescaling) and a **v2 ML Risk Probability Model (Logistic Regression)** validated via **5-Fold Stratified Cross-Validation**.
-3. **Interactive Dashboard & Production-Ready API:** FastAPI REST backend serving an accessible Swiss Minimalist Single Page Application (`Tailwind CSS` + `Chart.js` + CSS design tokens) featuring **EN / TH** language switching, **Light / Dark** themes, KPIs, Category Breakdown & Needs/Wants charts, a keyboard-accessible **7×24 spending heatmap with live cell inspector**, an **AI Model Benchmarks** drawer, transaction explorer, and Live AI Simulator — packaged in a non-root Docker container with automated CI smoke tests.
+3. **Interactive Dashboard & Production-Ready API:** FastAPI REST backend serving an accessible **Swiss Modernism 2.0** Single Page Application (`Tailwind CSS` + `Chart.js` + CSS design tokens) structured as a **Left-Sidebar 5-Tab Workspace** (`Overview`, `Spending Heatmap`, `Live Predictor`, `Transactions`, `Model Benchmarks`) on a flat hairline canvas — featuring **EN / TH** language switching, **Light / Dark** themes, interactive Category drilldown, keyboard-accessible **7×24 spending heatmap with inline telemetry inspector**, and Live AI Simulator, packaged in a non-root Docker container with automated CI smoke tests.
 
 ---
 
 ## 🖥️ Interactive Dashboard Preview
 
-> *Note: Screenshots show the default **English Swiss Clean Light** view (switchable to **Thai** or **Dark Mode** via the topbar). Live transaction records reflect realistic bilingual Thai/English First-Jobber spending data.*
+> *Note: Screenshots show the default **English Crisp Editorial Light** view (switchable to **Thai** or **Dark Mode** via the sidebar footer). Live transaction records reflect realistic bilingual Thai/English First-Jobber spending data.*
 
 ### 1. KPI Summary, Needs vs Wants, Monthly Trends & Category Breakdown
 ![Dashboard Overview](docs/assets/dashboard-overview.png)
