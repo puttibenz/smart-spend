@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - "chore/**"
+      - "feat/**"
+      - "fix/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    name: Automated Tests (Python 3.11)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run pytest suite
+        run: pytest tests/ -v
+
+  docker:
+    name: Docker Build & Runtime Smoke Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t smartspend-ai:ci .
+
+      - name: Verify non-root container user
+        run: |
+          CONTAINER_UID=$(docker run --rm --entrypoint id smartspend-ai:ci -u)
+          CONTAINER_USER=$(docker run --rm --entrypoint whoami smartspend-ai:ci)
+          echo "Running as user=${CONTAINER_USER} uid=${CONTAINER_UID}"
+          test "${CONTAINER_UID}" != "0"
+          test "${CONTAINER_USER}" = "appuser"
+
+      - name: Verify LightGBM imports cleanly inside container
+        run: docker run --rm --entrypoint python smartspend-ai:ci -c "import lightgbm; print('LightGBM', lightgbm.__version__)"
+
+      - name: Start container and test /health and /api/summary
+        run: |
+          docker run -d --name smartspend-ci -p 7860:7860 smartspend-ai:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:7860/health > /tmp/health.json; then
+              echo "Health endpoint ready on attempt ${i}"
+              break
+            fi
+            sleep 1
+          done
+          cat /tmp/health.json
+          python3 -c "import json; d = json.load(open('/tmp/health.json')); assert d['status'] == 'ok' and d['artifacts_loaded'] is True and d['dataset_rows'] == 1646"
+
+          curl -fsS http://127.0.0.1:7860/api/summary > /tmp/summary.json
+          python3 -c "import json; d = json.load(open('/tmp/summary.json')); assert d['total_transactions'] == 1646 and d['total_spend'] > 0"
+          echo "Docker smoke tests passed."
+
+      - name: Dump container logs on failure
+        if: failure()
+        run: docker logs smartspend-ci || true
+
+      - name: Cleanup container
+        if: always()
+        run: docker rm -f smartspend-ci || true
