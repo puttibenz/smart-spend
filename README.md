@@ -24,18 +24,18 @@ The system integrates three core components with **zero train-serve skew**:
 2. **Needs vs Wants & Dual Impulse Risk Engine:**
    - **Transaction-Level Needs/Wants Tagging:** Uses category defaults combined with a leakage-free expanding historical median override (`amount > 1.5x category median`), avoiding feature double-counting.
    - **Dual Impulse Scoring:** Combines an interpretable **v1 Rule-Based Score (0–100)** (with 30-day cold-start rescaling) and a **v2 ML Risk Probability Model (Logistic Regression)** validated via **5-Fold Stratified Cross-Validation**.
-3. **Interactive Dashboard & Production-Ready API:** FastAPI REST backend serving a Tailwind CSS + Chart.js Single Page Application (KPIs, Needs/Wants charts, 7×24 GitHub-style spending heatmap, transaction explorer, and Live AI Simulator), packaged in a non-root Docker container with automated CI smoke tests.
+3. **Interactive Dashboard & Production-Ready API:** FastAPI REST backend serving an accessible Swiss Minimalist Single Page Application (`Tailwind CSS` + `Chart.js` + CSS design tokens) featuring **EN / TH** language switching, **Light / Dark** themes, KPIs, Category Breakdown & Needs/Wants charts, a keyboard-accessible **7×24 spending heatmap with live cell inspector**, an **AI Model Benchmarks** drawer, transaction explorer, and Live AI Simulator — packaged in a non-root Docker container with automated CI smoke tests.
 
 ---
 
 ## 🖥️ Interactive Dashboard Preview
 
-> *Note: The live UI and transaction dataset reflect realistic bilingual Thai/English First-Jobber spending records.*
+> *Note: Screenshots show the default **English Swiss Clean Light** view (switchable to **Thai** or **Dark Mode** via the topbar). Live transaction records reflect realistic bilingual Thai/English First-Jobber spending data.*
 
-### 1. KPI Summary, Needs vs Wants & Monthly Spending Trends
+### 1. KPI Summary, Needs vs Wants, Monthly Trends & Category Breakdown
 ![Dashboard Overview](docs/assets/dashboard-overview.png)
 
-### 2. 7×24 Spending & Impulse Risk Heatmap
+### 2. 7×24 Accessible Spending Heatmap & Live Cell Inspector
 ![Spending Heatmap Matrix](docs/assets/spending-heatmap.png)
 
 ### 3. Live AI Predictor & Inference Breakdown
@@ -175,7 +175,7 @@ smart-spend/
 │   ├── needs_wants/                  # Expanding-median Needs vs Wants classifier
 │   ├── scoring/                      # v1 rule-based engine & v2 ML risk classifier
 │   ├── api/                          # FastAPI backend, Pydantic schemas & artifact loader
-│   └── frontend/                     # Interactive SPA (Tailwind CSS + Chart.js)
+│   └── frontend/                     # Swiss Minimalist SPA (styles.css, index.html, dashboard.js)
 ├── tests/                            # 34 automated unit & integration tests
 ├── models_artifacts/                 # Serialized joblib models (*_20260829.joblib)
 ├── outputs/
